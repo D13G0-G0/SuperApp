@@ -132,6 +132,8 @@ nav button[aria-current=page]{color:var(--p)}
   <button class="btn" id="payBtn">Recargar</button>
   <p class="h" style="margin-top:8px">Recargas de práctica: no se mueve dinero real.</p>
   <div id="res" aria-live="polite"></div>
+  <div class="vh" style="margin-top:22px"><h2 style="margin:0">Resumen del mes</h2><div><button class="btn s sm" id="mPrev" aria-label="Mes anterior">‹</button> <button class="btn s sm" id="mNext" aria-label="Mes siguiente">›</button></div></div>
+  <div id="monList" aria-live="polite"></div>
   <h2>Movimientos</h2>
   <div id="movList" aria-live="polite"></div>
   <button class="btn s" data-open="his" style="margin-top:10px">Ver todo mi historial</button>
@@ -316,11 +318,24 @@ function movItem(m){
  const pos=+m.signedAmount>0;
  return `<div class="mi"><div class="t"><b>${esc(m.description)}</b><span>${MOV[m.type]||m.type} · ${when(m.createdAt)} · saldo ${COP(m.balanceAfter)}</span></div><div style="font-weight:800;white-space:nowrap;color:var(${pos?'--ok':'--er'})">${pos?'+':'−'}${COP(m.amount)}</div></div>`;
 }
+/* Panel financiero mensual (FR-09): ingresos, gastos y saldo del mes, calculados en el servidor */
+const ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+async function monthly(){
+ const m=S.month||(S.month=ym(new Date())),el=$('#monList');$('#mNext').disabled=m>=ym(new Date());
+ try{const r=await api('/wallet/monthly?month='+m),name=new Date(m+'-15').toLocaleString('es-CO',{month:'long',year:'numeric'});
+  el.innerHTML=`<p class="h" style="margin:4px 0 8px;text-transform:capitalize">${name} · ${r.movements} movimiento${r.movements===1?'':'s'}</p>
+<div class="sum"><div><b style="color:var(--ok)">${COP(+r.income+ +r.refunds)}</b><span>Ingresos</span></div><div><b style="color:var(--er)">${COP(r.expenses)}</b><span>Gastos</span></div><div><b>${+r.net<0?'−':''}${COP(Math.abs(r.net))}</b><span>Resultado</span></div></div>
+<p class="h" style="margin-top:8px">Saldo inicial ${COP(r.openingBalance)} · recargas ${COP(r.topUps)} · saldo final <b>${COP(r.closingBalance)}</b></p>`}
+ catch(e){el.innerHTML=`<div class="empty">${esc(e.message)}</div>`}
+}
+const shiftMonth=k=>{const d=new Date(S.month+'-15');d.setMonth(d.getMonth()+k);S.month=ym(d);monthly()};
+$('#mPrev').onclick=()=>shiftMonth(-1);$('#mNext').onclick=()=>shiftMonth(1);
 async function wallet(quiet){
  head();$('#walName').textContent=S.user?.fullName||'Invitado';opts();
  if(!quiet){$('#res').innerHTML='';$('#movList').innerHTML='<div class="sk" style="height:64px;margin-bottom:10px"></div>'.repeat(2)}
  try{const w=await api('/wallet');$('#walAmt').textContent=COP(w.balance);need(w.balance);
   if(S.need&&!amt()&&+w.balance<+S.need.price)$('#am').value=Math.max(1000,Math.ceil((S.need.price-w.balance)/1000)*1000);
+  monthly();
   $('#movList').innerHTML=w.movements.length?w.movements.map(movItem).join(''):'<div class="empty">Todavía no tienes movimientos. Haz tu primera recarga.</div>'}
  catch(e){$('#walAmt').textContent='—';$('#movList').innerHTML=`<div class="empty">${esc(e.message)}</div>`}
 }

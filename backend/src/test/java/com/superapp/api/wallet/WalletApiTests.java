@@ -164,4 +164,34 @@ class WalletApiTests {
                 .isInstanceOf(InsufficientBalanceException.class);
         assertThat(wallet.balance(buyer)).isEqualByComparingTo("15000");
     }
+    @Test
+    void monthlyPanelComesFromTheWalletMovements() throws Exception {
+        String token = login("cliente@superapp.test");
+        mvc.perform(post("/api/wallet/top-up").header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON).content(topUp("PAYPAL", "50000")))
+                .andExpect(status().isOk());
+        wallet.debit(userId("cliente@superapp.test"), new BigDecimal("20000"), "Compra", "ORDER-T");
+
+        mvc.perform(get("/api/wallet/monthly").header("Authorization", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.movements").value(2))
+                .andExpect(jsonPath("$.topUps").value(50000))
+                .andExpect(jsonPath("$.expenses").value(20000))
+                .andExpect(jsonPath("$.net").value(-20000))
+                .andExpect(jsonPath("$.closingBalance").value(30000));
+
+        // Un mes pasado no tiene movimientos
+        mvc.perform(get("/api/wallet/monthly").param("month", "2020-01").header("Authorization", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.movements").value(0))
+                .andExpect(jsonPath("$.closingBalance").value(0));
+    }
+
+    @Test
+    void monthlyPanelNeedsLoginAndValidMonth() throws Exception {
+        mvc.perform(get("/api/wallet/monthly")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/wallet/monthly").param("month", "diciembre")
+                        .header("Authorization", login("cliente@superapp.test")))
+                .andExpect(status().isBadRequest());
+    }
 }
