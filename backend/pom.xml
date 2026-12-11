@@ -71,11 +71,11 @@
 			<artifactId>postgresql</artifactId>
 			<scope>runtime</scope>
 		</dependency>
-		<!-- H2 solo para las pruebas automáticas (perfil test) -->
+		<!-- H2: base embebida por defecto (./mvnw spring-boot:run) y en las pruebas automáticas -->
 		<dependency>
 			<groupId>com.h2database</groupId>
 			<artifactId>h2</artifactId>
-			<scope>test</scope>
+			<scope>runtime</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.projectlombok</groupId>
