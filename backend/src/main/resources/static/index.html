@@ -157,7 +157,7 @@ nav button[aria-current=page]{color:var(--p)}
   <div class="f"><label for="nt">¿Qué necesitas?</label><input class="in" id="nt" maxlength="150" placeholder="Ej. Medicamentos de la droguería"><div class="err" id="e-nt"></div></div>
   <div class="f"><label for="nd">Detalles (opcional)</label><textarea class="in" id="nd" rows="2" maxlength="1000" placeholder="Marca, cantidad, indicaciones para el conductor"></textarea></div>
   <div class="f"><label for="nk">Recoger en</label><input class="in" id="nk" maxlength="300" placeholder="Ej. Droguería Central, Cra 7 # 12-30"><div class="err" id="e-nk"></div></div>
-  <div class="f"><label for="np">Valor del pedido (COP)</label><input class="in" id="np" type="number" inputmode="numeric" min="1" placeholder="25000"><div class="h">Lo que cuesta lo que pides. Por la entrega, el conductor gana $5.000.</div><div class="err" id="e-np"></div></div>
+  <div class="f"><label for="np">Valor del pedido (COP)</label><input class="in" id="np" type="number" inputmode="numeric" min="1" placeholder="25000"><div class="h">Lo que cuesta lo que pides. La entrega se cobra según la ruta: $3.000 + $800 por km (mínimo $5.000).</div><div class="err" id="e-np"></div></div>
   <div class="note" id="nAddr"></div>
   <button class="btn" id="nBtn">Crear pedido</button>
   <button class="btn s" data-open="ord" style="margin-top:10px">Cancelar</button>
@@ -354,7 +354,7 @@ const MSG={ACCEPTED:'Entrega aceptada',PICKED_UP:'Pedido recogido',DELIVERED:'En
 const track=o=>o.status==='CANCELLED'?'':`<div class="trk" role="img" aria-label="Estado: ${ST[o.status]}">${STEPS.map((x,j)=>`<i class="${j<=STEPS.indexOf(o.status)?'on':''}"></i>`).join('')}</div>`;
 const ob=(id,a,t,c='')=>`<button class="btn ${c}" data-act="${a}" data-id="${id}">${t}</button>`;
 const oCard=(o,v,act='')=>`<div class="note oc"><div class="row" style="align-items:center;gap:8px"><b>${esc(o.title)}</b><span class="pill" style="flex:none;margin:0">${ST[o.status]}</span></div>${track(o)}
-<div class="h">Valor del pedido: ${COP(o.total)}</div><div class="h">Recoger en: ${esc(o.pickupAddress)}</div>${o.description?`<div class="h">Detalle: ${esc(o.description)}</div>`:''}${v==='ord'?(o.driverName?`<div class="h">Conductor: ${esc(o.driverName)}</div>`:''):`<div class="h">Ganancia: ${COP(o.deliveryFee)}</div>`}
+<div class="h">Valor del pedido: ${COP(o.total)}</div><div class="h">Recoger en: ${esc(o.pickupAddress)}</div>${o.description?`<div class="h">Detalle: ${esc(o.description)}</div>`:''}${v==='ord'?(o.driverName?`<div class="h">Conductor: ${esc(o.driverName)}</div>`:''):`<div class="h">Ganancia: ${COP(o.deliveryFee)}${o.distanceKm!=null?` · ruta de ${o.distanceKm} km`:' · tarifa mínima'}</div>`}
 <div class="h">Entregar en: ${esc(o.deliveryAddress)}</div>${act}</div>`;
 async function fill(id,path,empty,fn,quiet){
  const el=$(id);if(!quiet)el.innerHTML='<div class="sk" style="height:120px;margin-bottom:12px"></div>'.repeat(2);

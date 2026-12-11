@@ -1,6 +1,5 @@
 package com.superapp.api.logistics.service;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -13,6 +12,7 @@ import com.superapp.api.logistics.dto.CreateDeliveryRequest;
 import com.superapp.api.logistics.dto.DeliveryResponse;
 import com.superapp.api.logistics.dto.DeliveryStatusRequest;
 import com.superapp.api.logistics.domain.DeliveryOrder;
+import com.superapp.api.logistics.domain.RouteFee;
 import com.superapp.api.history.api.HistoryType;
 import com.superapp.api.history.api.IHistory;
 import com.superapp.api.catalog.domain.Listing;
@@ -31,9 +31,6 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class DeliveryService {
-
-    // Pago fijo al conductor por cada entrega (COP)
-    private static final BigDecimal DELIVERY_FEE = new BigDecimal("5000");
 
     private final DeliveryOrderRepository orderRepository;
     private final UserRepository userRepository;
@@ -87,7 +84,10 @@ public class DeliveryService {
         order.setCustomer(customer);
         order.setStatus(DeliveryStatus.PENDING);
         order.setDeliveryAddress(address);
-        order.setDeliveryFee(DELIVERY_FEE);
+        // El conductor gana según la ruta de recogida a entrega
+        RouteFee.Quote route = RouteFee.quote(order.getPickupAddress(), address);
+        order.setDeliveryFee(route.fee());
+        order.setDistanceKm(route.distanceKm());
         DeliveryOrder saved = orderRepository.save(order);
         history.record(customer.getId(), HistoryType.DELIVERY, "Pediste el domicilio " + saved.getId(),
                 saved.getTitle() + " · esperando conductor", null, reference(saved));
@@ -227,6 +227,7 @@ public class DeliveryService {
                 o.getPickupAddress(),
                 o.getTotal(),
                 o.getDeliveryFee(),
+                o.getDistanceKm(),
                 o.getDeliveryAddress(),
                 o.getCustomer().getId(),
                 o.getCustomer().getFullName(),

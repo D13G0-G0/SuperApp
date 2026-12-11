@@ -72,6 +72,10 @@ public class DeliveryOrder {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal deliveryFee;
 
+    // Km de la ruta con que se calculó deliveryFee; null si las direcciones no se pudieron ubicar
+    @Column(precision = 6, scale = 2)
+    private BigDecimal distanceKm;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
