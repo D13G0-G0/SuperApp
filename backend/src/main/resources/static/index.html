@@ -322,8 +322,8 @@ function movItem(m){
 const ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
 async function monthly(){
  const m=S.month||(S.month=ym(new Date())),el=$('#monList');$('#mNext').disabled=m>=ym(new Date());
- try{const r=await api('/wallet/monthly?month='+m),name=new Date(m+'-15').toLocaleString('es-CO',{month:'long',year:'numeric'});
-  el.innerHTML=`<p class="h" style="margin:4px 0 8px;text-transform:capitalize">${name} · ${r.movements} movimiento${r.movements===1?'':'s'}</p>
+ try{const r=await api('/wallet/monthly?month='+m),n=new Date(m+'-15').toLocaleString('es-CO',{month:'long',year:'numeric'}),name=n[0].toUpperCase()+n.slice(1);
+  el.innerHTML=`<p class="h" style="margin:4px 0 8px">${name} · ${r.movements} movimiento${r.movements===1?'':'s'}</p>
 <div class="sum"><div><b style="color:var(--ok)">${COP(+r.income+ +r.refunds)}</b><span>Ingresos</span></div><div><b style="color:var(--er)">${COP(r.expenses)}</b><span>Gastos</span></div><div><b>${+r.net<0?'−':''}${COP(Math.abs(r.net))}</b><span>Resultado</span></div></div>
 <p class="h" style="margin-top:8px">Saldo inicial ${COP(r.openingBalance)} · recargas ${COP(r.topUps)} · saldo final <b>${COP(r.closingBalance)}</b></p>`}
  catch(e){el.innerHTML=`<div class="empty">${esc(e.message)}</div>`}
