@@ -55,3 +55,31 @@ Clases listas: `.container` (`.narrow` para formularios), `.card`, `.stack`, `.g
 `.alert`, `.success`, `.muted`, `.empty`, `.field-error`, `.table-scroll` (envuelve cualquier tabla).
 Reglas del diseño: botones e inputs de mínimo 44 px de alto, inputs a 16 px (evita el zoom de iOS),
 una sola columna en móvil.
+
+## 6. Pruebas de las vistas (MockMvc)
+Hay un ejemplo por módulo: `catalog/web/CatalogPageTests`, `identity/web/AuthPageTests`,
+`logistics/web/DeliveryPageTests` y `history/web/HistoryPageTests`. El molde:
+
+```java
+@SpringBootTest @AutoConfigureMockMvc @ActiveProfiles("test") @Transactional
+class CartPageTests {
+    @Autowired MockMvc mvc;
+    @Autowired UserDetailsService users;
+
+    // Usuario con sesión real (SessionUser), así CurrentUser.id() funciona igual que en la app
+    private RequestPostProcessor as(String email) { return user(users.loadUserByUsername(email)); }
+
+    @Test void ejemplo() throws Exception {
+        mvc.perform(post("/carrito/pagar").with(as("andres@demo.superapp.test")).with(csrf()))
+           .andExpect(redirectedUrl("/compras"))
+           .andExpect(flash().attributeExists("success"));
+    }
+}
+```
+
+- Todo POST lleva `.with(csrf())`; sin él la respuesta es 403 (y conviene probarlo una vez).
+- Login y logout por formulario: `formLogin("/login").user(...).password("Demo1234")` y `logout("/logout")`.
+- Para leer listas del modelo (son `record`), usar `andReturn().getModelAndView().getModel().get("...")`:
+  `hasProperty` de Hamcrest no funciona con records.
+- Cuentas útiles de los datos demo (V14): `andres@` (cliente con saldo y dirección), `felipe@` (sin dirección
+  ni saldo), `laura@` (vendedora y clienta), `mateo@` (solo vendedor), `daniela@` (conductora).
