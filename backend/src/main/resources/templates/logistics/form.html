@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title=~{::title}, content=~{::main})}">
+<head><title>Pedir domicilio · SuperApp</title></head>
+<body>
+<main class="container narrow">
+  <a class="back" th:href="@{/domicilios}">← Mis domicilios</a>
+  <section class="card">
+    <h1>Pedir domicilio</h1>
+
+    <!-- Caso borde: cliente sin dirección. No se deja pedir hasta que la guarde. -->
+    <div class="alert" th:if="${deliveryAddress == null}" role="alert">
+      Para pedir un domicilio primero guarda tu dirección de entrega en tu perfil.
+    </div>
+    <p class="muted" th:if="${deliveryAddress != null}">
+      Te lo llevamos a: <strong th:text="${deliveryAddress}"></strong>
+    </p>
+
+    <form th:object="${deliveryForm}" th:action="@{/domicilios/nuevo}" method="post" class="stack">
+      <fieldset class="plain stack" th:disabled="${deliveryAddress == null}">
+        <label>¿Qué necesitas que te lleven?
+          <input th:field="*{title}" required maxlength="150" placeholder="Ej.: Regalo de cumpleaños">
+          <small class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></small>
+        </label>
+        <label>Detalle (opcional)
+          <textarea th:field="*{description}" maxlength="1000" rows="3"></textarea>
+          <small class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></small>
+        </label>
+        <label>¿Dónde se recoge?
+          <input th:field="*{pickupAddress}" required maxlength="300" placeholder="Ej.: Calle 72 # 10-34">
+          <small class="hint">Con una dirección de Bogotá tipo «Calle 72 # 10-34» calculamos la ruta.</small>
+          <small class="field-error" th:if="${#fields.hasErrors('pickupAddress')}" th:errors="*{pickupAddress}"></small>
+        </label>
+        <label>Valor del pedido (COP)
+          <input type="number" inputmode="decimal" th:field="*{price}" min="0.01" step="0.01" required>
+          <small class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></small>
+        </label>
+
+        <div class="quote" th:if="${quote != null}" role="status">
+          <span>Tarifa del domicilio</span>
+          <strong th:text="'$' + ${#numbers.formatDecimal(quote.fee, 1, 'POINT', 0, 'COMMA')}"></strong>
+          <small th:if="${quote.distanceKm != null}"
+                 th:text="'Ruta de ' + ${#numbers.formatDecimal(quote.distanceKm, 1, 'POINT', 1, 'COMMA')} + ' km: $3.000 + $800 por km (mínimo $5.000)'"></small>
+          <small th:if="${quote.distanceKm == null}">No pudimos ubicar una de las direcciones en el mapa: se cobra la tarifa mínima.</small>
+        </div>
+
+        <button class="btn secondary block" type="submit" name="action" value="quote">Ver tarifa</button>
+        <button class="btn primary block" type="submit" name="action" value="create">Pedir domicilio</button>
+      </fieldset>
+    </form>
+  </section>
+</main>
+</body>
+</html>

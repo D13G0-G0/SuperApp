@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title=~{::title}, content=~{::main})}">
+<head><title>Mis domicilios · SuperApp</title></head>
+<body>
+<main class="container">
+  <div class="heading-row">
+    <h1>Mis domicilios</h1>
+    <a class="btn primary" th:href="@{/domicilios/nuevo}">Pedir domicilio</a>
+  </div>
+
+  <div class="stack" th:if="${!#lists.isEmpty(deliveries)}">
+    <th:block th:each="d : ${deliveries}">
+      <div class="stack-item">
+        <article th:replace="~{logistics/_card :: card(${d}, 'customer')}"></article>
+        <form th:if="${d.status.name() == 'PENDING'}" th:action="@{/domicilios/{id}/cancelar(id=${d.id})}" method="post"
+              class="card-actions" onsubmit="return confirm('¿Cancelar este domicilio?')">
+          <button type="submit" class="btn danger block">Cancelar domicilio</button>
+        </form>
+      </div>
+    </th:block>
+  </div>
+  <p class="empty" th:if="${#lists.isEmpty(deliveries)}">Todavía no has pedido domicilios.</p>
+</main>
+</body>
+</html>

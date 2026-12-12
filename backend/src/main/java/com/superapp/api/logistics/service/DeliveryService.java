@@ -2,6 +2,7 @@ package com.superapp.api.logistics.service;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -92,6 +93,25 @@ public class DeliveryService {
         history.record(customer.getId(), HistoryType.DELIVERY, "Pediste el domicilio " + saved.getId(),
                 saved.getTitle() + " · esperando conductor", null, reference(saved));
         return toResponse(saved);
+    }
+
+    /** Dirección de entrega del cliente, como queda en el pedido; vacía si todavía no la ha guardado. */
+    @Transactional(readOnly = true)
+    public Optional<String> deliveryAddress(Long customerId) {
+        return Optional.ofNullable(formatAddress(findUser(customerId)));
+    }
+
+    /**
+     * Tarifa que se cobraría por llevar algo desde {@code pickupAddress} hasta la dirección del cliente,
+     * sin crear el pedido (para mostrarla antes de confirmar).
+     */
+    @Transactional(readOnly = true)
+    public RouteFee.Quote quote(Long customerId, String pickupAddress) {
+        String address = formatAddress(findUser(customerId));
+        if (address == null) {
+            throw new IllegalArgumentException("Agrega tu dirección de entrega antes de hacer un pedido");
+        }
+        return RouteFee.quote(pickupAddress, address);
     }
 
     @Transactional(readOnly = true)
