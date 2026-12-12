@@ -10,7 +10,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -25,10 +24,19 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
-@Configuration @EnableWebSecurity
+/**
+ * Seguridad de la API (NFR-04): sin sesiones en el servidor, cada petición trae
+ * un JWT en "Authorization: Bearer ...". Aquí están TODAS las reglas por rol.
+ * Sin token -> 401, rol incorrecto -> 403 (ambos en JSON).
+ */
+@Configuration
+@EnableWebSecurity
 public class SecurityConfig {
+
+    /** Costo de BCrypt: 2^10 rondas (la rúbrica pide >= 10). */
     public static final int BCRYPT_STRENGTH = 10;
 
     @Bean
@@ -52,52 +60,63 @@ public class SecurityConfig {
         }
         return new SecretKeySpec(bytes, "HmacSHA256");
     }
-    @Bean JwtEncoder jwtEncoder(SecretKey key) { return new NimbusJwtEncoder(new ImmutableSecret<>(key)); }
-    @Bean JwtDecoder jwtDecoder(SecretKey key) { return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build(); }
-    private JwtAuthenticationConverter jwtConverter() {
-        JwtGrantedAuthoritiesConverter roles = new JwtGrantedAuthoritiesConverter(); roles.setAuthoritiesClaimName("roles"); roles.setAuthorityPrefix("ROLE_");
-        JwtAuthenticationConverter converter = new JwtAuthenticationConverter(); converter.setJwtGrantedAuthoritiesConverter(roles); return converter;
+
+    @Bean
+    JwtEncoder jwtEncoder(SecretKey jwtKey) {
+        return new NimbusJwtEncoder(new ImmutableSecret<>(jwtKey));
     }
-    /** API JSON: JWT Bearer sin cookies ni sesiones, por lo que CSRF no aplica. */
-    @Bean @Order(1) SecurityFilterChain apiSecurity(HttpSecurity http, JsonSecurityErrors jsonErrors) throws Exception {
-        http.securityMatcher("/api/**")
-          .csrf(csrf -> csrf.disable())
-          .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-          .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/api/health").permitAll()
-            .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
-            .requestMatchers(HttpMethod.GET, "/api/listings/mine").hasRole("SELLER")
-            .requestMatchers(HttpMethod.GET, "/api/listings", "/api/listings/*", "/api/payments/methods").permitAll()
-            .requestMatchers("/api/admin/**").hasRole("ADMIN")
-            .requestMatchers(HttpMethod.POST, "/api/listings").hasRole("SELLER")
-            .requestMatchers(HttpMethod.PUT, "/api/listings/**").hasRole("SELLER")
-            .requestMatchers(HttpMethod.DELETE, "/api/listings/**").hasRole("SELLER")
-            .requestMatchers("/api/payments/**", "/api/wallet/**", "/api/cart/**", "/api/orders/**").hasRole("CUSTOMER")
-            .requestMatchers(HttpMethod.POST, "/api/deliveries").hasRole("CUSTOMER")
-            .requestMatchers("/api/deliveries/mine").hasRole("CUSTOMER")
-            .requestMatchers("/api/deliveries/available", "/api/deliveries/assigned").hasRole("DRIVER")
-            .requestMatchers("/api/users/me", "/api/users/me/**").authenticated()
-            .requestMatchers("/api/users/**").hasRole("ADMIN")
-            .anyRequest().authenticated())
-          // 401/403 de la API en JSON: {"error": "..."}
-          .exceptionHandling(ex -> ex.authenticationEntryPoint(jsonErrors).accessDeniedHandler(jsonErrors))
-          .oauth2ResourceServer(oauth -> oauth
-              .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter()))
-              .authenticationEntryPoint(jsonErrors)
-              .accessDeniedHandler(jsonErrors));
-        return http.build();
+
+    @Bean
+    JwtDecoder jwtDecoder(SecretKey jwtKey) {
+        return NimbusJwtDecoder.withSecretKey(jwtKey).macAlgorithm(MacAlgorithm.HS256).build();
     }
-    /** Web Thymeleaf: autenticación por formulario y sesión; CSRF permanece habilitado. */
-    @Bean @Order(2) SecurityFilterChain webSecurity(HttpSecurity http) throws Exception {
-        http.authorizeHttpRequests(auth -> auth
-            .requestMatchers("/", "/login", "/registro", "/error", "/favicon.ico", "/css/**", "/js/**", "/images/**").permitAll()
-            .requestMatchers("/catalogo/mis-publicaciones", "/catalogo/publicar", "/catalogo/*/editar", "/catalogo/*/eliminar").hasRole("SELLER")
-            .requestMatchers(HttpMethod.GET, "/catalogo", "/catalogo/{id:[0-9]+}").permitAll()
-            // B y C: agreguen aquí las reglas de sus rutas (ver docs/guia-vistas-web.md)
-            .anyRequest().authenticated())
-          .formLogin(form -> form.loginPage("/login").loginProcessingUrl("/login").defaultSuccessUrl("/catalogo", true).failureUrl("/login?error").permitAll())
-          .logout(logout -> logout.logoutSuccessUrl("/login?logout").permitAll())
-          .sessionManagement(session -> session.sessionFixation(fixation -> fixation.migrateSession()));
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http, JsonSecurityErrors errors) throws Exception {
+        // El claim "roles" del token se vuelve ROLE_CUSTOMER, ROLE_SELLER...
+        JwtGrantedAuthoritiesConverter roles = new JwtGrantedAuthoritiesConverter();
+        roles.setAuthoritiesClaimName("roles");
+        roles.setAuthorityPrefix("ROLE_");
+        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(roles);
+
+        http
+            .csrf(csrf -> csrf.disable()) // API sin cookies: el token va en un header
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .httpBasic(b -> b.disable())
+            .formLogin(f -> f.disable())
+            .authorizeHttpRequests(auth -> auth
+                // Público
+                .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
+                .requestMatchers("/api/health").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/listings/mine").hasRole("SELLER")
+                .requestMatchers(HttpMethod.GET, "/api/listings", "/api/listings/*", "/api/payments/methods").permitAll()
+                // Administración
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                // Vendedor: publicar, editar, eliminar
+                .requestMatchers(HttpMethod.POST, "/api/listings").hasRole("SELLER")
+                .requestMatchers(HttpMethod.PUT, "/api/listings/**").hasRole("SELLER")
+                .requestMatchers(HttpMethod.DELETE, "/api/listings/**").hasRole("SELLER")
+                // Cliente: comprar, pagar, billetera, pedidos
+                .requestMatchers("/api/payments/**", "/api/wallet/**", "/api/cart/**", "/api/orders/**").hasRole("CUSTOMER")
+                .requestMatchers(HttpMethod.POST, "/api/deliveries").hasRole("CUSTOMER")
+                .requestMatchers("/api/deliveries/mine").hasRole("CUSTOMER")
+                // Conductor
+                .requestMatchers("/api/deliveries/available", "/api/deliveries/assigned").hasRole("DRIVER")
+                // Usuarios: cada quien su perfil; ver a otros solo ADMIN
+                .requestMatchers("/api/users/me", "/api/users/me/**").authenticated()
+                .requestMatchers("/api/users/**").hasRole("ADMIN")
+                // Cualquier otra ruta de la API pide sesión
+                .requestMatchers("/api/**").authenticated()
+                // La página (index.html y recursos estáticos) es pública
+                .anyRequest().permitAll())
+            .oauth2ResourceServer(o -> o
+                .jwt(jwt -> jwt.jwtAuthenticationConverter(converter))
+                .authenticationEntryPoint(errors)
+                .accessDeniedHandler(errors))
+            .exceptionHandling(e -> e
+                .authenticationEntryPoint(errors)
+                .accessDeniedHandler(errors));
         return http.build();
     }
 }
