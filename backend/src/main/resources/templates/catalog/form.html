@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title=~{::title}, content=~{::main})}">
+<head><title>Publicación · SuperApp</title></head>
+<body>
+<main class="container narrow">
+  <a class="back" th:href="@{/catalogo/mis-publicaciones}">← Mis publicaciones</a>
+  <section class="card">
+    <h1 th:text="${editing} ? 'Editar publicación' : 'Publicar producto'">Publicar producto</h1>
+    <form th:object="${listingRequest}"
+          th:action="${editing} ? @{/catalogo/{id}/editar(id=${listingId})} : @{/catalogo/publicar}"
+          method="post" class="stack">
+      <label>Título
+        <input th:field="*{title}" required maxlength="150">
+        <small class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></small>
+      </label>
+      <label>Descripción
+        <textarea th:field="*{description}" required maxlength="1000" rows="5"></textarea>
+        <small class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></small>
+      </label>
+      <label>Precio (COP)
+        <input type="number" inputmode="decimal" th:field="*{price}" min="0.01" step="0.01" required>
+        <small class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></small>
+      </label>
+      <label>Categoría
+        <input th:field="*{category}" required maxlength="60">
+        <small class="field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></small>
+      </label>
+      <label>URL de la imagen
+        <input type="url" inputmode="url" th:field="*{imageUrl}" required placeholder="https://...">
+        <small class="field-error" th:if="${#fields.hasErrors('imageUrl')}" th:errors="*{imageUrl}"></small>
+      </label>
+      <button class="btn primary block" type="submit">Guardar publicación</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>
