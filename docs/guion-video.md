@@ -27,13 +27,13 @@
 
 ---
 
-## 1. Presentación (Diego · 1 min) · 0:00–1:00
+## 1. Presentación (Jesús · 1 min) · 0:00–1:00
 
 - "Somos [nombres]. SuperApp junta en una sola cuenta comprar, vender, pedir domicilios y pagar con una billetera."
 - El problema: hoy eso necesita tres o cuatro aplicaciones y coordinar a mano el pago y el envío.
 - Lo que se va a ver: el recorrido completo y los casos en que el sistema dice que no.
 
-## 2. Cómo está construido (Juan · 1:30) · 1:00–2:30
+## 2. Cómo está construido (Diego · 1:30) · 1:00–2:30
 
 - Diagrama de componentes del documento: un solo proceso con Spring Boot, Thymeleaf, servicios, dominio y JPA, organizado por módulos.
 - Mostrar en la terminal: `./mvnw spring-boot:run`, sin Docker ni variables de entorno. Mientras arranca, explicar: H2 embebida y Flyway crea las tablas (V1–V14).
@@ -63,18 +63,22 @@
 - Con `daniela@` (conductora): en "Disponibles" se ven la ganancia y los km. Aceptar, recoger y entregar.
 - Historial de `andres@`: compras, pagos y domicilios en un solo lugar, con filtro por tipo y por fecha.
 
-## 6. Calidad y pruebas (Jesús · 2:30) · 10:00–12:30
+## 6. Calidad y pruebas (Juan · 2:30) · 10:00–12:30
 
 - En la terminal: `./mvnw verify`. Mientras corre, explicar las pruebas unitarias de la lógica de negocio con JUnit y Mockito, sin Spring ni base de datos (`RouteFee`, `OrderStateMachine`, `MonthlyStatement`).
 - Abrir `target/site/jacoco/index.html`: más del 80 % de cobertura, y el build **falla** si baja de ahí.
 - La prueba de 200 pagos simultáneos sobre la misma publicación: sin bloqueo de fila se vendía 10 veces; con `SELECT … FOR UPDATE` se vende exactamente una.
 - GitHub: un PR por funcionalidad, aprobado por otro integrante, y la CI corre en cada PR.
 
-## 7. Documentación y cierre (Marita · 1:30) · 12:30–14:00
+## 7. Documentación (Marita · 1 min) · 12:30–13:30
 
 - Documento v3.0: diagrama de despliegue y matriz de trazabilidad, con cada requisito ligado a su clase, tabla, plantilla y prueba.
 - Lo que quedó por fuera y por qué: panel de administración, notificaciones y viajes de pasajeros.
-- Qué aprendimos (una frase de cada uno o una general) y despedida.
+
+## 8. Cierre (Jesús · 30 s) · 13:30–14:00
+
+- Qué aprendimos, en una frase (por ejemplo: probar la concurrencia de verdad encontró un error que ninguna prueba normal habría visto).
+- Gracias y despedida.
 
 ---
 
