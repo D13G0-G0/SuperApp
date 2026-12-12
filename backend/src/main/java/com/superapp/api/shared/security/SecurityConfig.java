@@ -1,10 +1,12 @@
 package com.superapp.api.shared.security;
 
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -43,7 +45,15 @@ public class SecurityConfig {
     }
 
     @Bean
-    SecretKey jwtKey(@Value("${superapp.jwt.secret}") String secret) {
+    SecretKey jwtKey(@Value("${superapp.jwt.secret:}") String secret) {
+        if (secret.isBlank()) {
+            // Arranque con un solo comando: sin secreto configurado se usa uno aleatorio, nunca uno fijo
+            byte[] random = new byte[32];
+            new SecureRandom().nextBytes(random);
+            LoggerFactory.getLogger(SecurityConfig.class)
+                    .warn("JWT_SECRET no está definido: se generó uno aleatorio; las sesiones se cierran al reiniciar");
+            return new SecretKeySpec(random, "HmacSHA256");
+        }
         byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
         if (bytes.length < 32) {
             throw new IllegalStateException("JWT_SECRET debe tener al menos 32 caracteres (HS256)");
