@@ -33,11 +33,12 @@
 - El problema: hoy eso necesita tres o cuatro aplicaciones y coordinar a mano el pago y el envío.
 - Lo que se va a ver: el recorrido completo y los casos en que el sistema dice que no.
 
-## 2. Cómo está construido (Diego · 1:30) · 1:00–2:30
+## 2. Cómo está construido (Jesús · 1:30) · 1:00–2:30
 
-- Diagrama de componentes del documento: un solo proceso con Spring Boot, Thymeleaf, servicios, dominio y JPA, organizado por módulos.
-- Mostrar en la terminal: `./mvnw spring-boot:run`, sin Docker ni variables de entorno. Mientras arranca, explicar: H2 embebida y Flyway crea las tablas (V1–V14).
-- Seguridad: contraseñas con BCrypt y permisos por rol.
+- Diagrama de componentes del documento: un solo proceso con Spring Boot. Capas: vistas Thymeleaf, servicios, dominio y persistencia con JPA.
+- Los módulos (cuenta, catálogo, pedidos, billetera, domicilios, historial) solo se hablan por interfaces (`IWallet`, `ICatalog`, `IHistory`). Por eso cada uno pudo trabajar su parte sin romper la de los demás.
+- Mostrar en la terminal: `./mvnw spring-boot:run`, sin Docker ni variables de entorno. Mientras arranca, explicar: H2 embebida y Flyway crea las tablas y carga los datos de prueba (V1–V14).
+- Seguridad: contraseñas con BCrypt, permisos por rol (cliente, vendedor, conductor) y una transacción por cada pago.
 
 ## 3. Cuenta y catálogo (Diego · 2 min) · 2:30–4:30
 
@@ -70,15 +71,12 @@
 - La prueba de 200 pagos simultáneos sobre la misma publicación: sin bloqueo de fila se vendía 10 veces; con `SELECT … FOR UPDATE` se vende exactamente una.
 - GitHub: un PR por funcionalidad, aprobado por otro integrante, y la CI corre en cada PR.
 
-## 7. Documentación (Marita · 1 min) · 12:30–13:30
+## 7. Documentación y cierre (Marita · 1:30) · 12:30–14:00
 
 - Documento v3.0: diagrama de despliegue y matriz de trazabilidad, con cada requisito ligado a su clase, tabla, plantilla y prueba.
 - Lo que quedó por fuera y por qué: panel de administración, notificaciones y viajes de pasajeros.
 
-## 8. Cierre (Jesús · 30 s) · 13:30–14:00
-
-- Qué aprendimos, en una frase (por ejemplo: probar la concurrencia de verdad encontró un error que ninguna prueba normal habría visto).
-- Gracias y despedida.
+- Qué aprendimos (una frase de cada uno o una general) y despedida.
 
 ---
 
