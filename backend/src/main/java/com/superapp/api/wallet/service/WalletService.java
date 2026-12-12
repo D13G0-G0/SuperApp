@@ -1,6 +1,7 @@
 package com.superapp.api.wallet.service;
 
 import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -11,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.superapp.api.history.api.HistoryType;
 import com.superapp.api.history.api.IHistory;
 import com.superapp.api.wallet.api.IWallet;
+import com.superapp.api.wallet.domain.MonthlyStatement;
 import com.superapp.api.wallet.domain.MovementType;
 import com.superapp.api.wallet.domain.WalletAccount;
 import com.superapp.api.wallet.domain.WalletMovement;
@@ -57,6 +59,16 @@ public class WalletService implements IWallet {
         List<MovementResponse> list = movements.findByWalletIdOrderByCreatedAtDescIdDesc(account.getId())
                 .stream().map(MovementResponse::from).toList();
         return new WalletResponse(account.getBalance(), list);
+    }
+
+    /** Panel financiero del mes (FR-09): ingresos, gastos y saldo, calculados desde los movimientos. */
+    @Transactional(readOnly = true)
+    public MonthlyStatement monthly(Long userId, YearMonth month) {
+        List<MonthlyStatement.Entry> entries = accounts.findByUserId(userId)
+                .map(a -> movements.findByWalletIdOrderByCreatedAtDescIdDesc(a.getId()))
+                .orElse(List.of())
+                .stream().map(MonthlyStatement.Entry::of).toList();
+        return MonthlyStatement.of(month, entries);
     }
 
     /**
