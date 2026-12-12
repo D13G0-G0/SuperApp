@@ -5,14 +5,21 @@
 > Los nombres de las pantallas pueden cambiar con Thymeleaf. Antes de grabar, hagan un ensayo completo con
 > la versión final y ajusten aquí lo que no coincida.
 
-## Antes de grabar
+## Cómo se graba
+
+- **Juan graba y edita todo desde su Mac**: maneja la app, la terminal y los clics en pantalla.
+- Los demás **solo hablan** su parte. Se hace en una llamada (Meet o Discord) mientras Juan graba la pantalla con el audio de la llamada, o cada uno manda su audio y Juan lo pone encima.
+- Con la cámara encendida en una esquina se ve que hablan los cinco, que es lo que pide la rúbrica.
+- Cuando alguien diga "mostrar…" en este guion, es una indicación para Juan.
+
+## Antes de grabar (Juan)
 
 - [ ] Arrancar desde cero, para que los datos de prueba estén limpios: borrar `backend/data/` y correr `./mvnw spring-boot:run`.
 - [ ] Contraseña de todas las cuentas: `Demo1234`.
 - [ ] Ventana del navegador a 360 px de ancho (modo celular de DevTools) para todas las pantallas.
 - [ ] Dos navegadores, o uno normal y otro en incógnito, para la escena de "ya vendida".
 - [ ] Una terminal abierta en `backend/` para la parte de pruebas.
-- [ ] Grabar cada parte por separado (OBS o Loom) y unirlas al final. Si algo sale mal, se repite solo esa parte.
+- [ ] Grabar cada parte por separado (QuickTime u OBS en la Mac) y unirlas al final. Si algo sale mal, se repite solo esa parte.
 
 ### Cuentas que se usan
 
