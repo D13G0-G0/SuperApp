@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title=~{::title}, content=~{::main})}">
+<head><title>Historial · SuperApp</title></head>
+<body>
+<main class="container">
+  <h1>Historial</h1>
+  <p class="muted">Tus compras, ventas, movimientos de la billetera y domicilios en un solo lugar.</p>
+
+  <!--/* Filtro por tipo: enlaces tipo "chip" (funcionan sin JavaScript y conservan las fechas) */-->
+  <nav class="chips" aria-label="Filtrar por tipo">
+    <a class="chip" th:classappend="${type == ''} ? 'active'" th:href="@{/historial(from=${from}, to=${to})}">Todo</a>
+    <a class="chip" th:each="t : ${types}" th:classappend="${type == t.name()} ? 'active'"
+       th:href="@{/historial(type=${t.name()}, from=${from}, to=${to})}"
+       th:text="${t.name() == 'PURCHASE'} ? 'Compras' : (${t.name() == 'SALE'} ? 'Ventas' : (${t.name() == 'WALLET'} ? 'Billetera' : 'Domicilios'))">Tipo</a>
+  </nav>
+
+  <form class="filters history-filters" method="get" th:action="@{/historial}">
+    <input type="hidden" name="type" th:value="${type}">
+    <label>Desde <input type="date" name="from" th:value="${from}"></label>
+    <label>Hasta <input type="date" name="to" th:value="${to}"></label>
+    <button class="btn primary block" type="submit">Filtrar</button>
+    <a class="btn secondary block" th:if="${filtered}" th:href="@{/historial}">Limpiar filtros</a>
+  </form>
+
+  <ol class="timeline" th:if="${!#lists.isEmpty(events)}">
+    <li class="event card" th:each="e : ${events}">
+      <div class="event-head">
+        <span class="badge" th:classappend="'type-' + ${#strings.toLowerCase(e.type.name())}"
+              th:text="${e.type.name() == 'PURCHASE'} ? 'Compra' : (${e.type.name() == 'SALE'} ? 'Venta' : (${e.type.name() == 'WALLET'} ? 'Billetera' : 'Domicilio'))">Tipo</span>
+        <time class="muted" th:datetime="${e.createdAt}" th:text="${#temporals.format(e.createdAt, 'dd/MM/yyyy HH:mm')}"></time>
+      </div>
+      <div class="event-body">
+        <div>
+          <h2 th:text="${e.title}">Título</h2>
+          <p class="muted" th:if="${e.detail}" th:text="${e.detail}"></p>
+        </div>
+        <!--/* amount: + entró a la billetera, − salió; null = no movió dinero */-->
+        <strong class="amount" th:if="${e.amount != null}"
+                th:classappend="${e.amount.signum() < 0} ? 'out' : 'in'"
+                th:text="${(e.amount.signum() < 0 ? '−$' : '+$') + #numbers.formatDecimal(e.amount.abs(), 1, 'POINT', 0, 'COMMA')}"></strong>
+      </div>
+    </li>
+  </ol>
+  <p class="empty" th:if="${#lists.isEmpty(events) and #strings.isEmpty(error)}"
+     th:text="${filtered} ? 'No hay movimientos con esos filtros.' : 'Todavía no tienes movimientos.'">Sin movimientos</p>
+</main>
+</body>
+</html>

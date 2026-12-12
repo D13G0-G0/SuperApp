@@ -155,6 +155,29 @@ legend { font-weight: 600; padding: 0 6px; }
 .quote strong { font-size: 1.4rem; }
 fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 
+/* ---------- Historial ---------- */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 2px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; text-decoration: none; }
+.chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.history-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.history-filters label { min-width: 0; }
+.history-filters input[type="date"] { min-width: 0; -webkit-appearance: none; appearance: none; }
+.history-filters .btn { grid-column: 1 / -1; }
+.timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.event { padding: 14px 16px; }
+.event-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .9rem; }
+.event-body { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 6px; }
+.event-body h2 { font-size: 1rem; margin: 0 0 2px; }
+.event-body p { margin: 0; font-size: .92rem; overflow-wrap: anywhere; }
+.amount { white-space: nowrap; font-size: 1.05rem; }
+.amount.in { color: var(--ok); }
+.amount.out { color: var(--danger); }
+.badge.type-purchase { background: #eef3ff; color: var(--primary); }
+.badge.type-sale { background: var(--ok-bg); color: var(--ok); }
+.badge.type-wallet { background: #fff6e5; color: #8a5a00; }
+.badge.type-delivery { background: #f3ecff; color: #6b3fb5; }
+
 /* ---------- Tablet y escritorio ---------- */
 @media (min-width: 560px) {
   .grid { grid-template-columns: repeat(2, 1fr); }
@@ -176,5 +199,7 @@ fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
   .detail { grid-template-columns: minmax(0, 1fr) minmax(280px, 1fr); gap: 32px; padding: 24px; align-items: start; }
   .card { padding: 28px; }
   .route { grid-template-columns: 160px 1fr; column-gap: 12px; }
+  .history-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; align-items: end; }
+  .history-filters .btn { grid-column: auto; }
   .route dt { margin-top: 0; }
 }
