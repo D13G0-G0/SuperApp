@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title=~{::title}, content=~{::main})}">
+<head><title>Iniciar sesión · SuperApp</title></head>
+<body>
+<main class="container narrow">
+  <section class="card">
+    <img class="auth-logo" th:src="@{/images/logo-full.png}" src="/images/logo-full.png" alt="SuperApp Delivery" width="168" height="151">
+    <h1>Iniciar sesión</h1>
+    <p class="muted">Accede a tu cuenta para continuar.</p>
+    <div class="alert" role="alert" th:if="${param.error}">Correo o contraseña incorrectos.</div>
+    <div class="success" role="status" th:if="${param.logout}">Has cerrado sesión.</div>
+    <form th:action="@{/login}" method="post" class="stack">
+      <label>Correo electrónico
+        <input type="email" name="username" required autocomplete="email" inputmode="email" autocapitalize="none">
+      </label>
+      <label>Contraseña
+        <input type="password" name="password" required autocomplete="current-password">
+      </label>
+      <button class="btn primary block" type="submit">Ingresar</button>
+    </form>
+    <p class="muted center">¿No tienes cuenta? <a th:href="@{/registro}">Regístrate</a></p>
+  </section>
+</main>
+</body>
+</html>
