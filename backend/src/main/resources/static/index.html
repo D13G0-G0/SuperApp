@@ -26,6 +26,7 @@ h2{font-size:16px;font-weight:800;margin:18px 0 8px}
 .loc{text-align:left}.loc small{display:block;color:var(--mu);font-size:12px}.loc b{font-weight:800}
 .av{width:40px;height:40px;border-radius:50%;background:var(--pl);color:var(--p);font-weight:800;display:grid;place-items:center}
 .search{display:flex;align-items:center;gap:10px;background:var(--tint);border:1px solid var(--ln);border-radius:14px;padding:0 14px;height:48px}
+.prc{display:flex;gap:8px;margin-top:10px}.prc .in{min-height:44px;padding:10px 12px;font-size:15px;min-width:0}
 .search input{flex:1;border:0;background:none;outline:0;min-width:0}
 .search:focus-within{background:#fff;border-color:var(--p);box-shadow:0 0 0 3px var(--pl)}
 .ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -100,6 +101,7 @@ nav button[aria-current=page]{color:var(--p)}
   </div>
   <div class="note" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><b>¿Necesitas algo?</b><div class="h" style="margin:0">Crea un pedido y un conductor lo lleva.</div></div><button class="btn sm" data-open="new" style="flex:none">Crear pedido</button></div>
   <div class="search"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Busca comida, mercado, tecnología…" aria-label="Buscar productos"></div>
+  <div class="prc" role="group" aria-label="Rango de precio"><input class="in" id="pmin" type="number" inputmode="numeric" min="0" placeholder="Precio mín." aria-label="Precio mínimo (COP)"><input class="in" id="pmax" type="number" inputmode="numeric" min="0" placeholder="Precio máx." aria-label="Precio máximo (COP)"></div>
   <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
   <div class="grid" id="grid" aria-live="polite"></div>
  </section>
@@ -121,30 +123,43 @@ nav button[aria-current=page]{color:var(--p)}
  </section>
 
  <section class="view" id="v-pay" aria-label="Billetera">
-  <h1>Billetera</h1>
-  <div class="wal"><div><small>Total a pagar</small><div class="amt" id="walAmt">$0</div></div><div class="r"><span id="walName">Invitado</span><span id="walM">Tarjeta</span></div></div>
-  <div class="f" style="margin-top:16px"><label for="am">Monto (COP)</label><input class="in" id="am" type="number" inputmode="numeric" min="1" placeholder="Escribe un monto o elige un producto"></div>
-  <h2>Método de pago</h2>
-  <div id="opts" role="radiogroup" aria-label="Método de pago"></div>
-  <button class="btn" id="payBtn">Pagar</button>
-  <p class="h" style="margin-top:8px">Pagos de práctica: no se mueve dinero real.</p>
+  <div class="vh"><h1>Billetera</h1><button class="btn s sm" data-refresh>Actualizar</button></div>
+  <div class="wal"><div><small>Saldo disponible</small><div class="amt" id="walAmt" aria-live="polite">$0</div></div><div class="r"><span id="walName">Invitado</span><span>SuperApp</span></div></div>
+  <div id="walNeed" style="margin-top:14px"></div>
+  <h2>Recargar</h2>
+  <div class="f"><label for="am">Monto a recargar (COP)</label><input class="in" id="am" type="number" inputmode="numeric" min="1000" step="1000" placeholder="Mínimo $1.000"></div>
+  <div id="opts" role="radiogroup" aria-label="Método de pago de la recarga"></div>
+  <button class="btn" id="payBtn">Recargar</button>
+  <p class="h" style="margin-top:8px">Recargas de práctica: no se mueve dinero real.</p>
   <div id="res" aria-live="polite"></div>
+  <div class="vh" style="margin-top:22px"><h2 style="margin:0">Resumen del mes</h2><div><button class="btn s sm" id="mPrev" aria-label="Mes anterior">‹</button> <button class="btn s sm" id="mNext" aria-label="Mes siguiente">›</button></div></div>
+  <div id="monList" aria-live="polite"></div>
+  <h2>Movimientos</h2>
+  <div id="movList" aria-live="polite"></div>
+  <button class="btn s" data-open="his" style="margin-top:10px">Ver todo mi historial</button>
+ </section>
+
+ <section class="view" id="v-his" aria-label="Historial">
+  <div class="vh"><h1>Historial</h1><button class="btn s sm" data-open="me">Volver</button></div>
+  <div class="chips" id="htabs" role="group" aria-label="Filtrar por tipo" style="padding-top:0;margin-bottom:10px"></div>
+  <div class="row"><div class="f"><label for="hFrom">Desde</label><input class="in" id="hFrom" type="date"></div><div class="f"><label for="hTo">Hasta</label><input class="in" id="hTo" type="date"></div></div>
+  <div id="hisList" aria-live="polite"></div>
  </section>
 
  <section class="view" id="v-me" aria-label="Perfil">
   <h1>Mi perfil</h1>
   <div id="meBody"></div>
  </section>
-<section class="view" id="v-ord" aria-label="Mis pedidos"><div class="vh"><h1>Mis pedidos</h1><button class="btn s sm" data-refresh>Actualizar</button></div><button class="btn" data-open="new" style="margin-bottom:14px">Crear pedido</button><div id="ordList" aria-live="polite"></div></section>
+<section class="view" id="v-ord" aria-label="Pedidos"><div class="vh"><h1>Pedidos</h1><button class="btn s sm" data-refresh>Actualizar</button></div><div class="chips" id="otabs" role="group" aria-label="Carrito, compras y ventas" style="padding-top:0;margin-bottom:12px"></div><div id="ordList" aria-live="polite"></div></section>
  <section class="view" id="v-av" aria-label="Pedidos disponibles"><div class="vh"><h1>Disponibles</h1><button class="btn s sm" data-refresh>Actualizar</button></div><div id="avList" aria-live="polite"></div></section>
- <section class="view" id="v-dl" aria-label="Mis entregas"><div class="vh"><h1>Mis entregas</h1><button class="btn s sm" data-refresh>Actualizar</button></div><div id="dlSum"></div><div id="dlList" aria-live="polite"></div></section>
+ <section class="view" id="v-dl" aria-label="Mis entregas"><div class="vh"><h1>Mis entregas</h1><button class="btn s sm" data-refresh>Actualizar</button></div><div id="dlSum"></div><div id="dlList" aria-live="polite"></div><button class="btn s" data-open="his" style="margin-top:10px">Ver mi historial</button></section>
 <section class="view" id="v-new" aria-label="Crear pedido">
   <h1>Crear pedido</h1>
   <p class="h" style="margin:-8px 0 14px;font-size:14px">Cuéntanos qué necesitas y un conductor lo llevará a tu dirección.</p>
   <div class="f"><label for="nt">¿Qué necesitas?</label><input class="in" id="nt" maxlength="150" placeholder="Ej. Medicamentos de la droguería"><div class="err" id="e-nt"></div></div>
   <div class="f"><label for="nd">Detalles (opcional)</label><textarea class="in" id="nd" rows="2" maxlength="1000" placeholder="Marca, cantidad, indicaciones para el conductor"></textarea></div>
   <div class="f"><label for="nk">Recoger en</label><input class="in" id="nk" maxlength="300" placeholder="Ej. Droguería Central, Cra 7 # 12-30"><div class="err" id="e-nk"></div></div>
-  <div class="f"><label for="np">Valor del pedido (COP)</label><input class="in" id="np" type="number" inputmode="numeric" min="1" placeholder="25000"><div class="h">Lo que cuesta lo que pides. Por la entrega, el conductor gana $5.000.</div><div class="err" id="e-np"></div></div>
+  <div class="f"><label for="np">Valor del pedido (COP)</label><input class="in" id="np" type="number" inputmode="numeric" min="1" placeholder="25000"><div class="h">Lo que cuesta lo que pides. La entrega se cobra según la ruta: $3.000 + $800 por km (mínimo $5.000).</div><div class="err" id="e-np"></div></div>
   <div class="note" id="nAddr"></div>
   <button class="btn" id="nBtn">Crear pedido</button>
   <button class="btn s" data-open="ord" style="margin-top:10px">Cancelar</button>
@@ -205,7 +220,7 @@ function go(k){
  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+k));
  $$('#nav button').forEach(b=>b.dataset.go===k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  $('main').scrollTop=0;
- if(LOAD[k])LOAD[k]();if(k==='pub')gate();if(k==='new')newForm();if(k==='pay')wallet();if(k==='me')profile();
+ if(LOAD[k])LOAD[k]();if(k==='pub')gate();if(k==='new')newForm();if(k==='me')profile();if(k!=='pay')S.need=null;
 }
 $('#nav').onclick=e=>{const b=e.target.closest('button');b&&go(b.dataset.go)};
 const has=r=>S.user?.roles?.includes(r);
@@ -219,23 +234,28 @@ $('#av').onclick=$('#loc').onclick=()=>go('me');
 function chips(){$('#chips').innerHTML=['Todo',...CATS].map(c=>`<button class="chip" aria-pressed="${(c==='Todo'?'':c)===S.cat}" data-c="${c==='Todo'?'':c}">${c}</button>`).join('')}
 $('#chips').onclick=e=>{const b=e.target.closest('.chip');if(b){S.cat=b.dataset.c;chips();load()}};
 let dt;$('#q').oninput=e=>{clearTimeout(dt);dt=setTimeout(()=>{S.q=e.target.value;load()},300)};
+$('#pmin').oninput=$('#pmax').oninput=()=>{clearTimeout(dt);dt=setTimeout(load,400)};
+function priceQ(){const a=$('#pmin').value,b=$('#pmax').value;return(a!==''?`&minPrice=${+a}`:'')+(b!==''?`&maxPrice=${+b}`:'')}
 async function load(){
  head();const g=$('#grid');g.innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>';
- try{S.items=await api(`/listings?keyword=${encodeURIComponent(S.q)}&category=${encodeURIComponent(S.cat)}`)}
+ const a=$('#pmin').value,b=$('#pmax').value;
+ if(a!==''&&b!==''&&+a>+b){g.innerHTML='<div class="empty">El precio mínimo no puede ser mayor que el máximo.</div>';return}
+ try{S.items=await api(`/listings?keyword=${encodeURIComponent(S.q)}&category=${encodeURIComponent(S.cat)}${priceQ()}`)}
  catch(e){g.innerHTML=`<div class="empty">${esc(e.message)}<br><br><button class="btn s sm" id="retry">Reintentar</button></div>`;$('#retry').onclick=load;return}
  g.innerHTML=S.items.length?S.items.map(l=>`<button class="card" data-id="${l.id}">${img(l)}<div class="cb"><b>${COP(l.price)}</b>${esc(l.title)}<span>${esc(l.sellerName)}</span></div></button>`).join(''):
  `<div class="empty">No encontramos productos con esos filtros.<br><br><button class="btn s sm" id="clr">Limpiar filtros</button></div>`;
- const c=$('#clr');if(c)c.onclick=()=>{S.q='';S.cat='';$('#q').value='';chips();load()};
+ const c=$('#clr');if(c)c.onclick=()=>{S.q='';S.cat='';$('#q').value='';$('#pmin').value='';$('#pmax').value='';chips();load()};
 }
 const img=l=>l.imageUrl?`<img class="ph" src="${esc(l.imageUrl)}" alt="${esc(l.title)}" loading="lazy" onerror="this.outerHTML='<div class=ph>${esc(l.title[0]||'?')}</div>'">`:`<div class="ph">${esc(l.title[0]||'?')}</div>`;
 $('#grid').onclick=e=>{const c=e.target.closest('.card');if(!c)return;const l=S.items.find(x=>x.id==c.dataset.id);
- $('#sp').innerHTML=`<button class="btn s sm" id="x">Cerrar</button>${img(l)}<span class="pill">${esc(l.category)}</span><h1 style="margin:4px 0">${esc(l.title)}</h1><div style="font-size:22px;font-weight:800;color:var(--p)">${COP(l.price)}</div><p class="h" style="margin:2px 0 10px">Vendido por ${esc(l.sellerName)}</p><p style="margin-bottom:16px">${esc(l.description)}</p>${l.sellerId===uid()?'<div class="note">Este producto lo publicaste tú.</div>':'<button class="btn" id="buy">Pedir ahora</button><button class="btn s" id="wp" style="margin-top:10px">Pagar con billetera</button>'}`;
- $('#sheet').classList.add('on');$('#x').focus();$('#x').onclick=closeS;if($('#wp'))$('#wp').onclick=()=>{closeS();$('#am').value=l.price;go('pay')};
- if($('#buy'))$('#buy').onclick=async()=>{
-  if(!S.user.addressLine){closeS();toast('Agrega tu dirección de entrega para pedir');return go('me')}
-  const b=$('#buy');b.disabled=true;b.textContent='Enviando…';
-  try{await api('/deliveries',{method:'POST',body:JSON.stringify({listingId:l.id})});closeS();toast('Pedido enviado');go('ord')}
-  catch(e){toast(e.message)}finally{b.disabled=false;b.textContent='Pedir ahora'}}};
+ $('#sp').innerHTML=`<button class="btn s sm" id="x">Cerrar</button>${img(l)}<span class="pill">${esc(l.category)}</span><h1 style="margin:4px 0">${esc(l.title)}</h1><div style="font-size:22px;font-weight:800;color:var(--p)">${COP(l.price)}</div><p class="h" style="margin:2px 0 10px">Vendido por ${esc(l.sellerName)}</p><p style="margin-bottom:16px">${esc(l.description)}</p>${l.sellerId===uid()?'<div class="note">Este producto lo publicaste tú.</div>':'<button class="btn" id="wp">Comprar ahora</button><button class="btn s" id="buy" style="margin-top:10px">Agregar al carrito</button>'}`;
+ $('#sheet').classList.add('on');$('#x').focus();$('#x').onclick=closeS;
+ const add=async(b,txt,after)=>{if(!has('CUSTOMER')){toast('Para comprar necesitas una cuenta de cliente');return}
+  b.disabled=true;b.textContent='Agregando…';
+  try{await api('/cart/items',{method:'POST',body:JSON.stringify({listingId:l.id})});closeS();after()}
+  catch(e){toast(e.message)}finally{b.disabled=false;b.textContent=txt}};
+ if($('#buy'))$('#buy').onclick=()=>add($('#buy'),'Agregar al carrito',()=>toast('Agregado al carrito'));
+ if($('#wp'))$('#wp').onclick=()=>add($('#wp'),'Comprar ahora',()=>{S.otab='cart';go('ord')})};
 const closeS=()=>$('#sheet').classList.remove('on');
 $('#sheet').onclick=e=>e.target.id==='sheet'&&closeS();
 addEventListener('keydown',e=>e.key==='Escape'&&closeS());
@@ -284,28 +304,57 @@ $('#pubBtn').onclick=async()=>{
  finally{b.disabled=false;if(b.textContent.endsWith('…'))b.textContent=txt}
 };
 
-/* ---------- Billetera ---------- */
+/* ---------- Billetera (FR-07): saldo real, recarga simulada y movimientos ---------- */
 const amt=()=>+$('#am').value||0;
-function wallet(){
- head();$('#walName').textContent=S.user?.fullName||'Invitado';$('#walM').textContent=METHODS[S.pay].n;$('#walAmt').textContent=COP(amt());$('#res').innerHTML='';
- $('#opts').innerHTML=Object.entries(METHODS).map(([k,m])=>`<button class="opt" role="radio" aria-checked="${k===S.pay}" data-m="${k}"><span class="lg">${m.l}</span><div><b>${m.n}</b><span>${m.d}</span></div></button>`).join('');
+const MOV={TOP_UP:'Recarga',PAYMENT:'Pago',INCOME:'Ingreso por venta',REFUND:'Reembolso'};
+const when=d=>new Date(d).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+function opts(){$('#opts').innerHTML=Object.entries(METHODS).map(([k,m])=>`<button class="opt" role="radio" aria-checked="${k===S.pay}" data-m="${k}"><span class="lg">${m.l}</span><div><b>${m.n}</b><span>${m.d}</span></div></button>`).join('')}
+function need(bal){
+ const n=S.need,el=$('#walNeed');if(!n){el.innerHTML='';return}
+ el.innerHTML=+bal>=+n.price?`<div class="note"><b>${esc(n.title)}</b> cuesta ${COP(n.price)} y te alcanza el saldo.</div>`
+  :`<div class="note"><b>${esc(n.title)}</b> cuesta ${COP(n.price)}. Te faltan <b>${COP(n.price-bal)}</b>: recarga abajo.</div>`;
 }
-$('#am').oninput=()=>$('#walAmt').textContent=COP(amt());
-$('#opts').onclick=e=>{const b=e.target.closest('.opt');if(b){S.pay=b.dataset.m;wallet()}};
+function movItem(m){
+ const pos=+m.signedAmount>0;
+ return `<div class="mi"><div class="t"><b>${esc(m.description)}</b><span>${MOV[m.type]||m.type} · ${when(m.createdAt)} · saldo ${COP(m.balanceAfter)}</span></div><div style="font-weight:800;white-space:nowrap;color:var(${pos?'--ok':'--er'})">${pos?'+':'−'}${COP(m.amount)}</div></div>`;
+}
+/* Panel financiero mensual (FR-09): ingresos, gastos y saldo del mes, calculados en el servidor */
+const ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+async function monthly(){
+ const m=S.month||(S.month=ym(new Date())),el=$('#monList');$('#mNext').disabled=m>=ym(new Date());
+ try{const r=await api('/wallet/monthly?month='+m),n=new Date(m+'-15').toLocaleString('es-CO',{month:'long',year:'numeric'}),name=n[0].toUpperCase()+n.slice(1);
+  el.innerHTML=`<p class="h" style="margin:4px 0 8px">${name} · ${r.movements} movimiento${r.movements===1?'':'s'}</p>
+<div class="sum"><div><b style="color:var(--ok)">${COP(+r.income+ +r.refunds)}</b><span>Ingresos</span></div><div><b style="color:var(--er)">${COP(r.expenses)}</b><span>Gastos</span></div><div><b>${+r.net<0?'−':''}${COP(Math.abs(r.net))}</b><span>Resultado</span></div></div>
+<p class="h" style="margin-top:8px">Saldo inicial ${COP(r.openingBalance)} · recargas ${COP(r.topUps)} · saldo final <b>${COP(r.closingBalance)}</b></p>`}
+ catch(e){el.innerHTML=`<div class="empty">${esc(e.message)}</div>`}
+}
+const shiftMonth=k=>{const d=new Date(S.month+'-15');d.setMonth(d.getMonth()+k);S.month=ym(d);monthly()};
+$('#mPrev').onclick=()=>shiftMonth(-1);$('#mNext').onclick=()=>shiftMonth(1);
+async function wallet(quiet){
+ head();$('#walName').textContent=S.user?.fullName||'Invitado';opts();
+ if(!quiet){$('#res').innerHTML='';$('#movList').innerHTML='<div class="sk" style="height:64px;margin-bottom:10px"></div>'.repeat(2)}
+ try{const w=await api('/wallet');$('#walAmt').textContent=COP(w.balance);need(w.balance);
+  if(S.need&&!amt()&&+w.balance<+S.need.price)$('#am').value=Math.max(1000,Math.ceil((S.need.price-w.balance)/1000)*1000);
+  monthly();
+  $('#movList').innerHTML=w.movements.length?w.movements.map(movItem).join(''):'<div class="empty">Todavía no tienes movimientos. Haz tu primera recarga.</div>'}
+ catch(e){$('#walAmt').textContent='—';$('#movList').innerHTML=`<div class="empty">${esc(e.message)}</div>`}
+}
+$('#opts').onclick=e=>{const b=e.target.closest('.opt');if(b){S.pay=b.dataset.m;opts()}};
 $('#payBtn').onclick=async()=>{
- const a=amt(),r=$('#res');if(!(a>0)){r.innerHTML='<div class="res no"><b>Falta el monto</b>Escribe cuánto vas a pagar.</div>';$('#am').focus();return}
+ const a=amt(),r=$('#res');if(!(a>0)){r.innerHTML='<div class="res no"><b>Falta el monto</b>Escribe cuánto quieres recargar.</div>';$('#am').focus();return}
  const b=$('#payBtn');b.disabled=true;b.textContent='Procesando…';
- try{const d=await api('/payments/simulate',{method:'POST',body:JSON.stringify({method:S.pay,amount:a})});
-  r.innerHTML=d.approved?`<div class="res ok"><b>Pago aprobado</b>Comisión: ${COP(d.fee)}<br>Referencia: ${esc(d.transactionId)}<br>${esc(d.message)}</div>`:`<div class="res no"><b>Pago rechazado</b>${esc(d.message)} Prueba con otro método o un monto mayor.</div>`}
- catch(e){r.innerHTML=`<div class="res no"><b>No se pudo pagar</b>${esc(e.message)}</div>`}
- finally{b.disabled=false;b.textContent='Pagar'}
+ try{const d=await api('/wallet/top-up',{method:'POST',body:JSON.stringify({method:S.pay,amount:a})});
+  r.innerHTML=`<div class="res ok"><b>Recarga aprobada</b>Nuevo saldo: ${COP(d.balance)}<br>Comisión del proveedor (simulada): ${COP(d.fee)}<br>Referencia: ${esc(d.movement.reference)}</div>`;
+  $('#am').value='';await wallet(true)}
+ catch(e){r.innerHTML=`<div class="res no"><b>No se pudo recargar</b>${esc(e.message)}</div>`}
+ finally{b.disabled=false;b.textContent='Recargar'}
 };
 
 /* ---------- Perfil ---------- */
 function profile(){
  head();const u=S.user,m=$('#meBody');
  if(!u)return showLogin();
- m.innerHTML=`<div class="note"><b style="font-size:17px">${esc(u.fullName)}</b><div class="h" style="margin:0 0 8px">${esc(u.email)}</div>${(u.roles||[]).map(r=>`<span class="pill">${ROLES[r]||r}</span>`).join('')}<div class="h">Sesión como ${ROLES[u.mode]||'Cliente'}</div></div>
+ m.innerHTML=`<div class="note"><b style="font-size:17px">${esc(u.fullName)}</b><div class="h" style="margin:0 0 8px">${esc(u.email)}</div>${(u.roles||[]).map(r=>`<span class="pill">${ROLES[r]||r}</span>`).join('')}<div class="h">Sesión como ${ROLES[u.mode]||'Cliente'}</div></div><button class="btn s" data-open="his" style="margin-bottom:6px">Ver mi historial</button>
  ${u.mode==='DRIVER'?'':`<h2>Dirección de entrega</h2>
  ${[['addressLine','Dirección'],['city','Ciudad'],['state','Departamento'],['postalCode','Código postal'],['country','País']].map(([k,n])=>`<div class="f"><label for="a-${k}">${n}</label><input class="in" id="a-${k}" value="${esc(u[k]||(k==='country'?'Colombia':''))}" maxlength="${k==='addressLine'?200:100}"></div>`).join('')}<button class="btn" id="sv">Guardar dirección</button>`}<button class="btn s" id="out" style="margin-top:10px">Cerrar sesión</button>`;
  if($('#sv'))$('#sv').onclick=async()=>{const b={};['addressLine','city','state','postalCode','country'].forEach(k=>b[k]=$('#a-'+k).value.trim());
@@ -320,15 +369,73 @@ const MSG={ACCEPTED:'Entrega aceptada',PICKED_UP:'Pedido recogido',DELIVERED:'En
 const track=o=>o.status==='CANCELLED'?'':`<div class="trk" role="img" aria-label="Estado: ${ST[o.status]}">${STEPS.map((x,j)=>`<i class="${j<=STEPS.indexOf(o.status)?'on':''}"></i>`).join('')}</div>`;
 const ob=(id,a,t,c='')=>`<button class="btn ${c}" data-act="${a}" data-id="${id}">${t}</button>`;
 const oCard=(o,v,act='')=>`<div class="note oc"><div class="row" style="align-items:center;gap:8px"><b>${esc(o.title)}</b><span class="pill" style="flex:none;margin:0">${ST[o.status]}</span></div>${track(o)}
-<div class="h">Valor del pedido: ${COP(o.total)}</div><div class="h">Recoger en: ${esc(o.pickupAddress)}</div>${o.description?`<div class="h">Detalle: ${esc(o.description)}</div>`:''}${v==='ord'?(o.driverName?`<div class="h">Conductor: ${esc(o.driverName)}</div>`:''):`<div class="h">Ganancia: ${COP(o.deliveryFee)}</div>`}
+<div class="h">Valor del pedido: ${COP(o.total)}</div><div class="h">Recoger en: ${esc(o.pickupAddress)}</div>${o.description?`<div class="h">Detalle: ${esc(o.description)}</div>`:''}${v==='ord'?(o.driverName?`<div class="h">Conductor: ${esc(o.driverName)}</div>`:''):`<div class="h">Ganancia: ${COP(o.deliveryFee)}${o.distanceKm!=null?` · ruta de ${o.distanceKm} km`:' · tarifa mínima'}</div>`}
 <div class="h">Entregar en: ${esc(o.deliveryAddress)}</div>${act}</div>`;
 async function fill(id,path,empty,fn,quiet){
  const el=$(id);if(!quiet)el.innerHTML='<div class="sk" style="height:120px;margin-bottom:12px"></div>'.repeat(2);
  try{const d=await api(path);el.innerHTML=d.length?d.map(fn).join(''):`<div class="empty">${empty}</div>`;return d}
  catch(e){el.innerHTML=`<div class="empty">${esc(e.message)}</div>`}
 }
-const LOAD={home:load,
- ord:q=>fill('#ordList','/deliveries/mine','Aún no tienes pedidos. Crea el primero con el botón de arriba.',o=>oCard(o,'ord',o.status==='PENDING'?ob(o.id,'CANCELLED','Cancelar pedido','s'):''),q),
+/* ---------- Pedidos (FR-05, FR-06): carrito, compras y ventas ---------- */
+const OST={PAID:'Pagado',SHIPPED:'Enviado',DELIVERED:'Entregado',CANCELLED:'Cancelado'},OSTEPS=['PAID','SHIPPED','DELIVERED'];
+const OACT={buyer:{DELIVERED:['Confirmar que lo recibí',''],CANCELLED:['Cancelar compra','s']},seller:{SHIPPED:['Marcar como enviado',''],CANCELLED:['Cancelar venta','s']}};
+const OMSG={SHIPPED:'Pedido marcado como enviado',DELIVERED:'Entrega confirmada: el vendedor recibió el pago',CANCELLED:'Pedido cancelado: el dinero volvió al comprador'};
+function otabs(){const t=[['cart','Carrito'],['buy','Compras'],...(has('SELLER')?[['sell','Ventas']]:[])];if(!t.some(x=>x[0]===S.otab))S.otab='cart';
+ $('#otabs').innerHTML=t.map(([k,n])=>`<button class="chip" aria-pressed="${k===S.otab}" data-ot="${k}">${n}</button>`).join('')}
+$('#otabs').onclick=e=>{const b=e.target.closest('[data-ot]');if(b){S.otab=b.dataset.ot;orders()}};
+const otrack=o=>o.status==='CANCELLED'?'':`<div class="trk" role="img" aria-label="Estado: ${OST[o.status]}">${OSTEPS.map((x,j)=>`<i class="${j<=OSTEPS.indexOf(o.status)?'on':''}"></i>`).join('')}</div>`;
+function orderCard(o,who){
+ const acts=o.nextStatuses.map(s=>{const[t,c]=OACT[who][s]||[s,''];return `<button class="btn ${c}" data-ost="${s}" data-oid="${o.id}" data-who="${who}">${t}</button>`}).join('');
+ const hint=who==='buyer'?{PAID:'Esperando que el vendedor lo envíe. Tu dinero queda retenido hasta que confirmes la entrega.',SHIPPED:'Ya viene en camino. Confírmalo cuando lo recibas.'}[o.status]:{PAID:'Ya está pagado. Envíalo y márcalo como enviado.',SHIPPED:'Recibirás el dinero cuando el comprador confirme la entrega.'}[o.status];
+ return `<div class="note oc"><div class="row" style="align-items:center;gap:8px"><b>Pedido #${o.id}</b><span class="pill" style="flex:none;margin:0">${OST[o.status]}</span></div>${otrack(o)}
+${o.items.map(i=>`<div class="h">${esc(i.title)} · ${COP(i.price)}</div>`).join('')}<div class="h"><b>Total: ${COP(o.total)}</b> · ${when(o.createdAt)}</div>${hint?`<div class="h">${hint}</div>`:''}${acts}</div>`;
+}
+async function cartView(){
+ const el=$('#ordList');
+ try{const c=await api('/cart');
+  if(!c.items.length){el.innerHTML='<div class="empty">Tu carrito está vacío. Busca productos en Inicio y agrégalos.</div>';return}
+  const lines=c.items.map(i=>`<div class="mi">${img(i)}<div class="t"><b>${esc(i.title)}</b><span>${i.available?COP(i.price)+' · '+esc(i.sellerName):'Ya no está disponible'}</span></div><div class="a"><button class="btn s" data-rm="${i.listingId}" aria-label="Quitar ${esc(i.title)}">Quitar</button></div></div>`).join('');
+  const pay=c.total>0?(c.enoughBalance?`<button class="btn" id="chk">Pagar ${COP(c.total)} con billetera</button>`
+   :`<div class="note">Tu saldo es ${COP(c.balance)} y el total es ${COP(c.total)}. Te faltan <b>${COP(c.total-c.balance)}</b>.</div><button class="btn" id="topup">Recargar billetera</button>`):'';
+  el.innerHTML=`${lines}<div class="sum"><div><b>${COP(c.total)}</b><span>Total</span></div><div><b>${COP(c.balance)}</b><span>Tu saldo</span></div></div>${pay}<p class="h" style="margin-top:8px">Se crea un pedido por cada vendedor. Si algo ya se vendió, no se cobra nada.</p><div id="chkRes" aria-live="polite"></div>`;
+  if($('#topup'))$('#topup').onclick=()=>{S.need={title:'Tu carrito',price:+c.total};$('#am').value='';go('pay')};
+  if($('#chk'))$('#chk').onclick=async()=>{const b=$('#chk');b.disabled=true;b.textContent='Pagando…';
+   try{const d=await api('/orders/checkout',{method:'POST'});toast(`Compra lista: ${d.orders.length} pedido${d.orders.length>1?'s':''}. Saldo: ${COP(d.balance)}`);S.otab='buy';orders()}
+   catch(e){await cartView();const r=$('#chkRes')||$('#ordList');r.insertAdjacentHTML('beforeend',`<div class="res no"><b>No se hizo la compra</b>${esc(e.message)}</div>`)}}}
+ catch(e){el.innerHTML=`<div class="empty">${esc(e.message)}</div>`}
+}
+function orders(q){
+ otabs();if(!q)$('#ordList').innerHTML='<div class="sk" style="height:120px;margin-bottom:12px"></div>'.repeat(2);
+ if(S.otab==='cart')return q?null:cartView();
+ if(S.otab==='buy')return fill('#ordList','/orders','Todavía no has comprado nada.',o=>orderCard(o,'buyer'),q);
+ return fill('#ordList','/sales','Todavía no has vendido nada.',o=>orderCard(o,'seller'),q);
+}
+$('#ordList').addEventListener('click',async e=>{
+ const r=e.target.closest('[data-rm]');if(r){r.disabled=true;try{await api('/cart/items/'+r.dataset.rm,{method:'DELETE'});cartView()}catch(err){toast(err.message);r.disabled=false}return}
+ const b=e.target.closest('[data-ost]');if(!b)return;
+ const s=b.dataset.ost,who=b.dataset.who;if(s==='CANCELLED'&&!confirm('¿Cancelar este pedido? El dinero vuelve al comprador.'))return;
+ b.disabled=true;
+ try{await api(`/${who==='buyer'?'orders':'sales'}/${b.dataset.oid}/status`,{method:'PATCH',body:JSON.stringify({status:s})});toast(OMSG[s]);orders(true)}
+ catch(err){toast(err.message);b.disabled=false}
+});
+/* ---------- Historial (FR-08) ---------- */
+const HT=[['','Todo'],['PURCHASE','Compras'],['SALE','Ventas'],['WALLET','Billetera'],['DELIVERY','Domicilios']],HN={PURCHASE:'Compra',SALE:'Venta',WALLET:'Billetera',DELIVERY:'Domicilio'};
+function htabs(){$('#htabs').innerHTML=HT.filter(([k])=>S.user?.mode==='DRIVER'?(k===''||k==='DELIVERY'):(k!=='SALE'||has('SELLER'))).map(([k,n])=>`<button class="chip" aria-pressed="${k===(S.htype||'')}" data-ht="${k}">${n}</button>`).join('')}
+$('#htabs').onclick=e=>{const b=e.target.closest('[data-ht]');if(b){S.htype=b.dataset.ht;hist()}};
+$('#hFrom').onchange=$('#hTo').onchange=()=>hist();
+function hisItem(h){
+ const a=h.amount==null?'':`<div style="font-weight:800;white-space:nowrap;color:var(${+h.amount>0?'--ok':'--er'})">${+h.amount>0?'+':'−'}${COP(Math.abs(h.amount))}</div>`;
+ return `<div class="mi"><div class="t"><b>${esc(h.title)}</b><span>${HN[h.type]||h.type} · ${when(h.createdAt)}${h.detail?'<br>'+esc(h.detail):''}</span></div>${a}</div>`;
+}
+async function hist(quiet){
+ htabs();const q=new URLSearchParams(),f=$('#hFrom').value,t=$('#hTo').value,el=$('#hisList');
+ if(S.htype)q.set('type',S.htype);if(f)q.set('from',f);if(t)q.set('to',t);
+ if(!quiet)el.innerHTML='<div class="sk" style="height:64px;margin-bottom:10px"></div>'.repeat(3);
+ try{const l=await api('/history'+(q.size?'?'+q:''));
+  el.innerHTML=l.length?l.map(hisItem).join(''):`<div class="empty">${S.htype||f||t?'No hay nada con esos filtros.':'Aquí verás tus compras, ventas y recargas.'}</div>`}
+ catch(e){el.innerHTML=`<div class="empty">${esc(e.message)}</div>`}
+}
+const LOAD={home:load,pay:wallet,ord:orders,his:hist,
  av:q=>fill('#avList','/deliveries/available','No hay pedidos por ahora. Esta lista se actualiza sola.',o=>oCard(o,'av',ob(o.id,'ACCEPTED','Aceptar entrega')),q),
  dl:async q=>{
   const d=await fill('#dlList','/deliveries/assigned','Todavía no tienes entregas. Acepta una en Disponibles.',o=>oCard(o,'dl',o.status==='ACCEPTED'?ob(o.id,'PICKED_UP','Marcar como recogido'):o.status==='PICKED_UP'?ob(o.id,'DELIVERED','Marcar como entregado'):''),q);

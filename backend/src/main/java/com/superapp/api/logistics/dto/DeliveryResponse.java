@@ -15,6 +15,7 @@ public record DeliveryResponse(
         String pickupAddress,
         BigDecimal total,
         BigDecimal deliveryFee,
+        BigDecimal distanceKm,
         String deliveryAddress,
         Long customerId,
         String customerName,
