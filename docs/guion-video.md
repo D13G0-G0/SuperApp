@@ -37,7 +37,7 @@
 
 - Diagrama de componentes del documento: un solo proceso con Spring Boot. Capas: vistas Thymeleaf, servicios, dominio y persistencia con JPA.
 - Los módulos (cuenta, catálogo, pedidos, billetera, domicilios, historial) solo se hablan por interfaces (`IWallet`, `ICatalog`, `IHistory`). Por eso cada uno pudo trabajar su parte sin romper la de los demás.
-- Mostrar en la terminal: `./mvnw spring-boot:run`, sin Docker ni variables de entorno. Mientras arranca, explicar: H2 embebida y Flyway crea las tablas y carga los datos de prueba (V1–V14).
+- La app arranca con un solo comando (`./mvnw spring-boot:run`), sin Docker ni variables de entorno: usa una base H2 embebida y Flyway crea las tablas y carga los datos de prueba (V1–V14). Basta con decirlo mostrando el README; la app ya está corriendo desde antes de grabar.
 - Seguridad: contraseñas con BCrypt, permisos por rol (cliente, vendedor, conductor) y una transacción por cada pago.
 
 ## 3. Cuenta y catálogo (Diego · 2 min) · 2:30–4:30
@@ -75,7 +75,6 @@
 
 - Documento v3.0: diagrama de despliegue y matriz de trazabilidad, con cada requisito ligado a su clase, tabla, plantilla y prueba.
 - Lo que quedó por fuera y por qué: panel de administración, notificaciones y viajes de pasajeros.
-
 - Qué aprendimos (una frase de cada uno o una general) y despedida.
 
 ---
