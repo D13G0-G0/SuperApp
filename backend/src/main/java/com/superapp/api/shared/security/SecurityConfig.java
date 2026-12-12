@@ -75,6 +75,10 @@ public class SecurityConfig {
             .requestMatchers("/catalogo/mis-publicaciones", "/catalogo/publicar", "/catalogo/*/editar", "/catalogo/*/eliminar").hasRole("SELLER")
             .requestMatchers(HttpMethod.GET, "/catalogo", "/catalogo/{id:[0-9]+}").permitAll()
             // B y C: agreguen aquí las reglas de sus rutas (ver docs/guia-vistas-web.md)
+            // C: domicilios. Cliente pide, ve y cancela; conductor ve disponibles, acepta, recoge y entrega
+            .requestMatchers("/domicilios/disponibles", "/domicilios/mis-entregas",
+                    "/domicilios/*/aceptar", "/domicilios/*/recogido", "/domicilios/*/entregado").hasRole("DRIVER")
+            .requestMatchers("/domicilios", "/domicilios/nuevo", "/domicilios/*/cancelar").hasRole("CUSTOMER")
             .anyRequest().authenticated())
           .formLogin(form -> form.loginPage("/login").loginProcessingUrl("/login").defaultSuccessUrl("/catalogo", true).failureUrl("/login?error").permitAll())
           .logout(logout -> logout.logoutSuccessUrl("/login?logout").permitAll())
