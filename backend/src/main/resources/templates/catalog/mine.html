@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title=~{::title}, content=~{::main})}">
+<head><title>Mis publicaciones · SuperApp</title></head>
+<body>
+<main class="container">
+  <div class="heading-row">
+    <h1>Mis publicaciones</h1>
+    <a class="btn primary" th:href="@{/catalogo/publicar}">Nueva publicación</a>
+  </div>
+
+  <div class="grid" th:if="${!#lists.isEmpty(listings)}">
+    <article class="product" th:each="item : ${listings}">
+      <a th:href="@{/catalogo/{id}(id=${item.id})}">
+        <img th:src="${item.imageUrl}" th:alt="${item.title}" loading="lazy" onerror="this.style.visibility='hidden'">
+        <div class="product-body">
+          <span class="badge" th:classappend="${item.status.name() == 'SOLD'} ? 'sold' : (${item.status.name() == 'PUBLISHED'} ? 'ok' : '')"
+                th:text="${item.status.name() == 'SOLD' ? 'Vendido' : (item.status.name() == 'PUBLISHED' ? 'Publicado' : 'Suspendido')}"></span>
+          <h2 th:text="${item.title}"></h2>
+          <p class="price" th:text="${#numbers.formatDecimal(item.price,1,'POINT',0,'COMMA') + ' COP'}"></p>
+        </div>
+      </a>
+      <div class="actions">
+        <a class="btn secondary" th:if="${item.status.name() != 'SOLD'}" th:href="@{/catalogo/{id}/editar(id=${item.id})}">Editar</a>
+        <form th:action="@{/catalogo/{id}/eliminar(id=${item.id})}" method="post"
+              onsubmit="return confirm('¿Eliminar esta publicación?')">
+          <button type="submit" class="btn danger">Eliminar</button>
+        </form>
+      </div>
+    </article>
+  </div>
+  <p class="empty" th:if="${#lists.isEmpty(listings)}">Todavía no tienes publicaciones.</p>
+</main>
+</body>
+</html>

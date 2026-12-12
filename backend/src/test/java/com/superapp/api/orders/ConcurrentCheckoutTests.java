@@ -1,7 +1,5 @@
 package com.superapp.api.orders;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -13,6 +11,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -70,6 +69,9 @@ class ConcurrentCheckoutTests {
     void twoHundredSimultaneousPaymentsForTheSameListingOnlyOneWins() throws Exception {
         Listing target = listings.findAll().stream()
                 .filter(l -> l.getStatus() == ListingStatus.PUBLISHED).findFirst().orElseThrow();
+        // La migración V14 (datos demo) ya trae eventos PURCHASE/SALE: se cuentan solo los NUEVOS.
+        int purchasesBefore = historyCount("PURCHASE");
+        int salesBefore = historyCount("SALE");
         List<Long> buyers = createBuyers(target);
 
         CountDownLatch ready = new CountDownLatch(BUYERS);
@@ -124,14 +126,16 @@ class ConcurrentCheckoutTests {
                 """, Integer.class)).isZero();
 
         // El historial cuenta lo mismo: una compra y una venta, nada de las 199 que no pasaron.
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM history_events WHERE type = 'PURCHASE'", Integer.class))
-                .isEqualTo(1);
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM history_events WHERE type = 'SALE'", Integer.class))
-                .isEqualTo(1);
+        assertThat(historyCount("PURCHASE") - purchasesBefore).isEqualTo(1);
+        assertThat(historyCount("SALE") - salesBefore).isEqualTo(1);
 
         // A los que no alcanzaron se les quitó del carrito para que no lo vuelvan a intentar.
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM cart_items WHERE listing_id = ?", Integer.class,
                 target.getId())).isZero();
+    }
+
+    private int historyCount(String type) {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM history_events WHERE type = ?", Integer.class, type);
     }
 
     /** Crea 200 clientes con saldo suficiente y la misma publicación en el carrito. */

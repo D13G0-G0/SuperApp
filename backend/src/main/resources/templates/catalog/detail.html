@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title=~{::title}, content=~{::main})}">
+<head><title th:text="${listing.title} + ' · SuperApp'">Producto · SuperApp</title></head>
+<body>
+<main class="container">
+  <a class="back" th:href="@{/catalogo}">← Volver al catálogo</a>
+  <article class="detail">
+    <img class="detail-image" th:src="${listing.imageUrl}" th:alt="${listing.title}" onerror="this.style.visibility='hidden'">
+    <section class="stack">
+      <div>
+        <span class="tag" th:text="${listing.category}"></span>
+        <span class="badge sold" th:if="${listing.status.name() == 'SOLD'}">Vendido</span>
+      </div>
+      <h1 th:text="${listing.title}"></h1>
+      <p class="price" th:text="${#numbers.formatDecimal(listing.price,1,'POINT',0,'COMMA') + ' COP'}"></p>
+      <p th:text="${listing.description}"></p>
+      <p><strong>Publicado por:</strong> <span th:text="${listing.sellerName}"></span></p>
+
+      <!--/* B: aquí va el botón "Agregar al carrito" para el rol CUSTOMER
+             (usar th:if="${isCustomer and listing.status.name() == 'PUBLISHED'}") */-->
+
+      <a class="btn primary block" th:href="@{/login}" th:unless="${authenticated}">Inicia sesión para comprar</a>
+
+      <!-- Acciones del dueño -->
+      <div class="stack" th:if="${currentUserId != null and currentUserId == listing.sellerId}">
+        <a class="btn secondary block" th:if="${listing.status.name() != 'SOLD'}"
+           th:href="@{/catalogo/{id}/editar(id=${listing.id})}">Editar publicación</a>
+        <form th:action="@{/catalogo/{id}/eliminar(id=${listing.id})}" method="post"
+              onsubmit="return confirm('¿Eliminar esta publicación?')">
+          <button type="submit" class="btn danger block">Eliminar publicación</button>
+        </form>
+      </div>
+    </section>
+  </article>
+</main>
+</body>
+</html>
