@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Tarjeta de un pedido. Se usa desde purchases.html y sales.html.
+       kind = 'compras' o 'ventas' (a dónde se envía el cambio de estado). */-->
+<article class="card stack order" th:fragment="orderCard(order, kind)">
+  <div class="order-head">
+    <h2>Pedido <span th:text="'#' + ${order.id}">#1</span></h2>
+    <span class="badge" th:text="${statusLabels.get(order.status)}"
+          th:classappend="${order.status.name() == 'DELIVERED'} ? 'ok' : (${order.status.name() == 'CANCELLED'} ? 'sold' : '')">Pagado</span>
+  </div>
+  <p class="muted" th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</p>
+  <ul class="plain-list">
+    <li class="summary-row" th:each="item : ${order.items}">
+      <a th:href="@{/catalogo/{id}(id=${item.listingId})}" th:text="${item.title}">Producto</a>
+      <span th:text="${#numbers.formatDecimal(item.price,1,'POINT',0,'COMMA')}">10.000</span>
+    </li>
+  </ul>
+  <div class="summary-row"><span>Total</span>
+    <strong th:text="${#numbers.formatDecimal(order.total,1,'POINT',0,'COMMA') + ' COP'}">10.000 COP</strong></div>
+
+  <!--/* Solo los botones que la máquina de estados permite a esta persona (nextStatuses) */-->
+  <div class="actions order-actions" th:if="${!#lists.isEmpty(order.nextStatuses)}">
+    <th:block th:each="next : ${order.nextStatuses}">
+      <form th:if="${next.name() != 'CANCELLED'}" th:action="@{/{kind}/{id}/estado(kind=${kind},id=${order.id})}" method="post">
+        <input type="hidden" name="status" th:value="${next.name()}">
+        <button type="submit" class="btn primary" th:text="${actionLabels.get(next)}">Acción</button>
+      </form>
+      <form th:if="${next.name() == 'CANCELLED'}" th:action="@{/{kind}/{id}/estado(kind=${kind},id=${order.id})}" method="post"
+            onsubmit="return confirm('¿Cancelar este pedido?')">
+        <input type="hidden" name="status" th:value="${next.name()}">
+        <button type="submit" class="btn danger" th:text="${actionLabels.get(next)}">Cancelar</button>
+      </form>
+    </th:block>
+  </div>
+</article>
+</body>
+</html>

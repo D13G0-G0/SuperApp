@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title=~{::title}, content=~{::main})}">
+<head><title>Resumen mensual · SuperApp</title></head>
+<body>
+<main class="container narrow">
+  <a class="back" th:href="@{/billetera}">← Mi billetera</a>
+  <h1>Resumen del mes</h1>
+
+  <form th:action="@{/billetera/resumen}" method="get" class="card stack">
+    <label>Mes
+      <input type="month" name="mes" th:value="${monthValue}" required>
+    </label>
+    <button class="btn secondary block" type="submit">Ver mes</button>
+    <div class="actions">
+      <a class="btn secondary" th:href="@{/billetera/resumen(mes=${previousMonth})}">← Anterior</a>
+      <a class="btn secondary" th:href="@{/billetera/resumen(mes=${nextMonth})}">Siguiente →</a>
+    </div>
+  </form>
+
+  <section class="card stack statement">
+    <p class="muted" th:text="${statement.movements} + (${statement.movements == 1} ? ' movimiento' : ' movimientos') + ' en ' + ${monthValue}">0 movimientos</p>
+    <div class="summary-row"><span>Saldo inicial</span>
+      <span th:text="${#numbers.formatDecimal(statement.openingBalance,1,'POINT',0,'COMMA') + ' COP'}">0 COP</span></div>
+    <div class="summary-row"><span>Recargas</span>
+      <span class="amount-in" th:text="${'+' + #numbers.formatDecimal(statement.topUps,1,'POINT',0,'COMMA') + ' COP'}">0 COP</span></div>
+    <div class="summary-row"><span>Ingresos por ventas</span>
+      <span class="amount-in" th:text="${'+' + #numbers.formatDecimal(statement.income,1,'POINT',0,'COMMA') + ' COP'}">0 COP</span></div>
+    <div class="summary-row"><span>Reembolsos</span>
+      <span class="amount-in" th:text="${'+' + #numbers.formatDecimal(statement.refunds,1,'POINT',0,'COMMA') + ' COP'}">0 COP</span></div>
+    <div class="summary-row"><span>Gastos en compras</span>
+      <span class="amount-out" th:text="${'-' + #numbers.formatDecimal(statement.expenses,1,'POINT',0,'COMMA') + ' COP'}">0 COP</span></div>
+    <hr>
+    <div class="summary-row"><span>Resultado del mes (sin recargas)</span>
+      <strong th:classappend="${statement.net.signum() >= 0} ? 'amount-in' : 'amount-out'"
+              th:text="${#numbers.formatDecimal(statement.net,1,'POINT',0,'COMMA') + ' COP'}">0 COP</strong></div>
+    <div class="summary-row"><span>Saldo final</span>
+      <strong th:text="${#numbers.formatDecimal(statement.closingBalance,1,'POINT',0,'COMMA') + ' COP'}">0 COP</strong></div>
+  </section>
+</main>
+</body>
+</html>
