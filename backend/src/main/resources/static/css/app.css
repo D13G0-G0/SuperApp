@@ -139,6 +139,22 @@ legend { font-weight: 600; padding: 0 6px; }
 .table-scroll table { width: 100%; border-collapse: collapse; min-width: 420px; }
 .table-scroll th, .table-scroll td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
 
+/* ---------- Domicilios ---------- */
+.badge.wait { background: #eef3ff; color: var(--primary); }
+.stack-item { display: flex; flex-direction: column; }
+.stack-item > .delivery { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.stack-item > .delivery:last-child { border-radius: var(--radius); }
+.card-actions { margin: 0; padding: 0 16px 16px; background: var(--surface); border: 1px solid var(--border); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); }
+.delivery { padding: 16px; }
+.delivery h2 { margin: 8px 0 4px; }
+.delivery-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.route { display: grid; grid-template-columns: 1fr; gap: 2px; margin: 8px 0 0; }
+.route dt { color: var(--muted); font-size: .85rem; margin-top: 6px; }
+.route dd { margin: 0; overflow-wrap: anywhere; }
+.quote { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 8px; background: var(--ok-bg); color: #176b43; }
+.quote strong { font-size: 1.4rem; }
+fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
+
 /* ---------- Tablet y escritorio ---------- */
 @media (min-width: 560px) {
   .grid { grid-template-columns: repeat(2, 1fr); }
@@ -159,4 +175,6 @@ legend { font-weight: 600; padding: 0 6px; }
   .heading-row { flex-direction: row; justify-content: space-between; align-items: center; }
   .detail { grid-template-columns: minmax(0, 1fr) minmax(280px, 1fr); gap: 32px; padding: 24px; align-items: start; }
   .card { padding: 28px; }
+  .route { grid-template-columns: 160px 1fr; column-gap: 12px; }
+  .route dt { margin-top: 0; }
 }

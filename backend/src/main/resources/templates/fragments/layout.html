@@ -39,6 +39,11 @@
       <!--/* SELLER   (B): Mis ventas, Billetera */-->
       <!--/* DRIVER   (C): Entregas disponibles, Mis entregas */-->
       <!--/* ADMIN    (C): enlaces de administración */-->
+      <a class="nav-link" th:if="${isCustomer}" th:href="@{/domicilios}">Domicilios</a>
+      <th:block th:if="${isDriver}">
+        <a class="nav-link" th:href="@{/domicilios/disponibles}">Entregas disponibles</a>
+        <a class="nav-link" th:href="@{/domicilios/mis-entregas}">Mis entregas</a>
+      </th:block>
       <th:block th:if="${isSeller}">
         <a class="nav-link" th:href="@{/catalogo/mis-publicaciones}">Mis publicaciones</a>
         <a class="nav-link" th:href="@{/catalogo/publicar}">Publicar</a>

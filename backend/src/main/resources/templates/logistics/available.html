@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title=~{::title}, content=~{::main})}">
+<head><title>Entregas disponibles · SuperApp</title></head>
+<body>
+<main class="container">
+  <div class="heading-row">
+    <h1>Entregas disponibles</h1>
+    <a class="btn secondary" th:href="@{/domicilios/mis-entregas}">Mis entregas</a>
+  </div>
+
+  <div class="stack" th:if="${!#lists.isEmpty(deliveries)}">
+    <th:block th:each="d : ${deliveries}">
+      <div class="stack-item">
+        <article th:replace="~{logistics/_card :: card(${d}, 'driver')}"></article>
+        <form th:action="@{/domicilios/{id}/aceptar(id=${d.id})}" method="post" class="card-actions">
+          <button type="submit" class="btn primary block">Aceptar entrega</button>
+        </form>
+      </div>
+    </th:block>
+  </div>
+  <p class="empty" th:if="${#lists.isEmpty(deliveries)}">No hay pedidos esperando conductor en este momento.</p>
+</main>
+</body>
+</html>

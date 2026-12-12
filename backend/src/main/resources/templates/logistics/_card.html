@@ -1,0 +1,24 @@
+<!--/* Tarjeta de un domicilio, compartida por las 3 listas. Parámetros: d = DeliveryResponse, role = 'customer' | 'driver' */-->
+<article class="delivery card" th:fragment="card(d, role)">
+  <div class="delivery-head">
+    <span class="badge" th:classappend="${d.status.name() == 'DELIVERED'} ? 'ok' : (${d.status.name() == 'CANCELLED'} ? 'sold' : 'wait')"
+          th:text="${d.status.name() == 'PENDING'} ? 'Esperando conductor'
+                 : (${d.status.name() == 'ACCEPTED'} ? 'Aceptado'
+                 : (${d.status.name() == 'PICKED_UP'} ? 'En camino'
+                 : (${d.status.name() == 'DELIVERED'} ? 'Entregado' : 'Cancelado')))">Estado</span>
+    <small class="muted" th:text="'#' + ${d.id} + ' · ' + ${#temporals.format(d.createdAt, 'dd/MM/yyyy HH:mm')}"></small>
+  </div>
+  <h2 th:text="${d.title}">Pedido</h2>
+  <p class="muted" th:if="${d.description}" th:text="${d.description}"></p>
+  <dl class="route">
+    <dt>Recoger en</dt><dd th:text="${d.pickupAddress}"></dd>
+    <dt>Entregar en</dt><dd th:text="${d.deliveryAddress}"></dd>
+    <dt>Valor del pedido</dt><dd th:text="'$' + ${#numbers.formatDecimal(d.total, 1, 'POINT', 0, 'COMMA')}"></dd>
+    <dt th:text="${role == 'driver'} ? 'Ganancia' : 'Tarifa del domicilio'">Tarifa</dt>
+    <dd><strong th:text="'$' + ${#numbers.formatDecimal(d.deliveryFee, 1, 'POINT', 0, 'COMMA')}"></strong>
+      <span class="muted" th:if="${d.distanceKm != null}" th:text="' · ' + ${#numbers.formatDecimal(d.distanceKm, 1, 'POINT', 1, 'COMMA')} + ' km'"></span>
+      <span class="muted" th:if="${d.distanceKm == null}"> · tarifa mínima (dirección no ubicada)</span></dd>
+    <th:block th:if="${role == 'customer' and d.driverName != null}"><dt>Conductor</dt><dd th:text="${d.driverName}"></dd></th:block>
+    <th:block th:if="${role == 'driver'}"><dt>Cliente</dt><dd th:text="${d.customerName}"></dd></th:block>
+  </dl>
+</article>

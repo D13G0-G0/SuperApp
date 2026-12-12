@@ -1,6 +1,7 @@
 package com.superapp.api.logistics.web;
 
 import java.math.BigDecimal;
+import java.util.Locale;
 import java.util.Optional;
 
 import org.springframework.ui.Model;
@@ -37,6 +38,7 @@ public class DeliveryPageController {
 
     private static final String FORM_VIEW = "logistics/form";
     private static final String QUOTE_ACTION = "quote";
+    private static final Locale CO = Locale.forLanguageTag("es-CO");
 
     private final DeliveryService deliveries;
     private final CurrentUser currentUser;
@@ -143,10 +145,14 @@ public class DeliveryPageController {
         String fee = money(d.deliveryFee());
         return d.distanceKm() == null
                 ? "Pediste el domicilio " + d.id() + ". No pudimos ubicar la dirección en el mapa, así que se cobra la tarifa mínima: " + fee + "."
-                : "Pediste el domicilio " + d.id() + ". Tarifa según la ruta (" + d.distanceKm().stripTrailingZeros().toPlainString() + " km): " + fee + ".";
+                : "Pediste el domicilio " + d.id() + ". Tarifa según la ruta (" + km(d.distanceKm()) + " km): " + fee + ".";
     }
 
     private static String money(BigDecimal value) {
-        return "$" + String.format(java.util.Locale.forLanguageTag("es-CO"), "%,d", value.toBigInteger());
+        return "$" + String.format(CO, "%,d", value.toBigInteger());
+    }
+
+    private static String km(BigDecimal value) {
+        return String.format(CO, "%.1f", value);
     }
 }
