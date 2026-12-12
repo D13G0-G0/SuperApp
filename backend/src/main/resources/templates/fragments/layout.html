@@ -49,6 +49,8 @@
         <a class="nav-link" th:href="@{/catalogo/publicar}">Publicar</a>
       </th:block>
 
+      <a class="nav-link" th:if="${authenticated}" th:href="@{/historial}">Historial</a>
+
       <th:block th:unless="${authenticated}">
         <a class="nav-link" th:href="@{/login}">Ingresar</a>
         <a class="nav-link nav-cta" th:href="@{/registro}">Crear cuenta</a>
