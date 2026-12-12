@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title=~{::title}, content=~{::main})}">
+<head><title>Crear cuenta · SuperApp</title></head>
+<body>
+<main class="container narrow">
+  <section class="card">
+    <img class="auth-logo" th:src="@{/images/logo-full.png}" src="/images/logo-full.png" alt="SuperApp Delivery" width="168" height="151">
+    <h1>Crear cuenta</h1>
+    <form th:action="@{/registro}" th:object="${registerRequest}" method="post" class="stack">
+      <label>Nombre completo
+        <input th:field="*{fullName}" required maxlength="100" autocomplete="name">
+        <small class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></small>
+      </label>
+      <label>Correo electrónico
+        <input type="email" th:field="*{email}" required autocomplete="email" inputmode="email" autocapitalize="none">
+        <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+      </label>
+      <label>Contraseña
+        <input type="password" th:field="*{password}" required minlength="8" maxlength="72" autocomplete="new-password">
+        <small class="hint">Entre 8 y 72 caracteres.</small>
+        <small class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></small>
+      </label>
+      <fieldset>
+        <legend>Tipo de cuenta</legend>
+        <label class="choice" th:each="role : ${availableRoles}">
+          <input type="checkbox" th:field="*{roles}" th:value="${role}">
+          <span th:text="${role.name() == 'CUSTOMER' ? 'Cliente' : (role.name() == 'SELLER' ? 'Vendedor' : 'Conductor')}"></span>
+        </label>
+        <small class="field-error" th:if="${#fields.hasErrors('roles')}" th:errors="*{roles}"></small>
+      </fieldset>
+      <button class="btn primary block" type="submit">Crear cuenta</button>
+    </form>
+    <p class="muted center">¿Ya tienes cuenta? <a th:href="@{/login}">Inicia sesión</a></p>
+  </section>
+</main>
+</body>
+</html>
