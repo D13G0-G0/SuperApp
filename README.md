@@ -128,7 +128,7 @@ SuperApp/
         │   └── shared/           # security · web (plantilla común y errores) · exception
         ├── main/resources/
         │   ├── application.properties
-        │   ├── db/migration/     # V1__…, V15__… (Flyway). A: V1–V9 · B: V10–V19
+        │   ├── db/migration/     # V1__…, V16__… (Flyway). A: V1–V9 · B: V10–V19
         │   ├── templates/        # vistas Thymeleaf, una carpeta por módulo
         │   └── static/           # css/app.css e imágenes
         └── test/                 # pruebas unitarias, de las vistas (MockMvc) y de concurrencia (Testcontainers)

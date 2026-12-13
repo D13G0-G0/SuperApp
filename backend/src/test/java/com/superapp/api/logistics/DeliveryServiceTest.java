@@ -207,6 +207,9 @@ class DeliveryServiceTest {
         // ACCEPTED, PICKED_UP y DELIVERED se anotan para el cliente y para el conductor
         verify(history, org.mockito.Mockito.times(3))
                 .record(eq(3L), eq(HistoryType.DELIVERY), anyString(), anyString(), any(), eq("DELIVERY-5"));
+        // La ganancia sale con separador de miles, como en el resto de la app
+        verify(history).record(eq(3L), eq(HistoryType.DELIVERY), eq("Entregaste el domicilio 5"),
+                org.mockito.ArgumentMatchers.endsWith("ganancia $5.000"), any(), eq("DELIVERY-5"));
     }
 
     @Test
