@@ -402,17 +402,31 @@ sembrada coincide con `RouteFee`.
 
 ### Estrategia de pruebas
 
-- **Unitarias de la lógica de negocio** (JUnit 5 + Mockito, sin Spring ni base de datos): `RouteFeeTest`, `DeliveryServiceTest`, `OrderStateMachineTest`, `ListingServiceTest`, `WalletAccountTest`, `IdentityServiceTest`, `MonthlyStatementTest`, `HistoryEventTest`, `PaymentServiceTest`.
-- **De las vistas** (MockMvc con H2 y las mismas migraciones, con usuario de sesión y token CSRF): `CatalogPageTests`, `AuthPageTests`, `DeliveryPageTests`, `HistoryPageTests`, `OrderWalletViewsTests`, `ProfilePageTests` y las pruebas de punta a punta del pago y la billetera.
+- **Unitarias de la lógica de negocio** (JUnit 5 + Mockito, sin Spring ni base de datos): `RouteFeeTest`, `DeliveryServiceTest`, `OrderStateMachineTest`, `ListingServiceTest`, `WalletAccountTest`, `IdentityServiceTest`, `MonthlyStatementTest`, `HistoryEventTest`, `PaymentServiceTest`, `OrderServicesTest` (carrito, pago y cancelación con los otros módulos como mocks) y `WalletServiceTest`.
+- **De las vistas** (MockMvc con H2 y las mismas migraciones, con usuario de sesión y token CSRF): `CatalogPageTests`, `AuthPageTests`, `DeliveryPageTests`, `HistoryPageTests`, `OrderWalletViewsTests`, `ProfilePageTests` y `SuperappApiApplicationTests` (revisa que los datos semilla sean coherentes).
 - **De concurrencia:** `ConcurrentCheckoutTests`, con Testcontainers y PostgreSQL 16. Necesita Docker; sin Docker se salta.
-- **Total:** {{TOTAL_PRUEBAS}} pruebas en `./mvnw verify`, todas en verde.
+- **Total:** 139 pruebas en `./mvnw verify`: 138 en verde y 1 omitida (la de concurrencia, cuando no hay Docker).
 
 ### Cobertura
 
 `./mvnw verify` **falla** si un paquete `domain` o `service` baja del 80 % de líneas o de ramas, o el proyecto
 entero del 80 % de líneas.
 
-{{TABLA_COBERTURA}}
+| Paquete | Líneas | Ramas |
+|---|---|---|
+| `catalog.domain` | 100 % | — |
+| `catalog.service` | 98,7 % | 90,9 % |
+| `history.domain` | 100 % | 100 % |
+| `history.service` | 100 % | 87,5 % |
+| `identity.domain` | 100 % | — |
+| `identity.service` | 100 % | 100 % |
+| `logistics.domain` | 100 % | 94,4 % |
+| `logistics.service` | 99,2 % | 90,9 % |
+| `orders.domain` | 95,8 % | 87,5 % |
+| `orders.service` | 100 % | 97,8 % |
+| `wallet.domain` | 98,6 % | 96,0 % |
+| `wallet.service` | 91,5 % | 83,3 % |
+| **Proyecto completo** | **96,3 %** | **88,4 %** |
 
 ![Informe de JaCoCo](img/jacoco.png)
 
@@ -442,7 +456,7 @@ Todos los requisitos quedan cerrados: implementados y probados, o declarados fue
 | NFR-04 | Seguridad | `SecurityConfig`, BCrypt, CSRF | `password_hash` (V3) | Todas | Pruebas de permisos y CSRF | Cerrado (TLS y ZAP fuera de alcance) |
 | NFR-05 | Mantenibilidad | Interfaces entre módulos, JaCoCo | — | — | `./mvnw verify` (≥ 80 %) | Cerrado |
 | NFR-06 | Usabilidad (360 px) | `static/css/app.css` | — | Todas | Revisión a 360 px | Cerrado (SUS fuera de alcance) |
-| NFR-07 | Navegadores | — | — | Todas | Revisión en Chrome, Firefox y Edge | Cerrado |
+| NFR-07 | Navegadores | Plantilla común `fragments/layout.html` | — | Todas | HTML y CSS estándar, sin JavaScript propio (el menú del celular es solo CSS); revisado en Chrome a 360 px y en escritorio | Cerrado |
 | NFR-08 | Portabilidad | `application.properties` (H2), `docker-compose.yml` | — | — | `./mvnw spring-boot:run` desde una copia limpia; CI | Cerrado |
 
 ---

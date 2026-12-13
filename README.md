@@ -66,7 +66,7 @@ cd backend
 
 - **Pruebas unitarias de la lógica de negocio** (JUnit 5 + Mockito, sin Spring ni base de datos): `RouteFeeTest`,
   `DeliveryServiceTest`, `MonthlyStatementTest`, `WalletAccountTest`, `OrderStateMachineTest`, `ListingServiceTest`,
-  `IdentityServiceTest`, `HistoryEventTest`, `PaymentServiceTest`.
+  `IdentityServiceTest`, `HistoryEventTest`, `PaymentServiceTest`, `OrderServicesTest`, `WalletServiceTest`.
 - **Pruebas de las vistas** (MockMvc con la base de pruebas, usuario de sesión y token CSRF): permisos por rol, formularios con errores y flujos de punta a punta.
 
 - **Prueba de 200 pagos simultáneos** (`ConcurrentCheckoutTests`): necesita **Docker** abierto, porque levanta un PostgreSQL 16 real con Testcontainers. Si no hay Docker, esa prueba se salta y las demás corren igual.
