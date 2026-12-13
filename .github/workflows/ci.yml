@@ -36,13 +36,13 @@ jobs:
       - name: Esperar a que responda
         run: |
           for i in $(seq 1 60); do
-            curl -sf http://localhost:8080/api/health && exit 0
+            curl -sf http://localhost:8080/login > /dev/null && exit 0
             sleep 3
           done
           docker compose logs app
           exit 1
       - name: Revisar datos semilla
-        run: test "$(curl -s http://localhost:8080/api/listings | python3 -c 'import sys,json; print(len(json.load(sys.stdin)))')" -ge 6
+        run: test "$(curl -s http://localhost:8080/catalogo | grep -c 'class="product"')" -ge 6
       - name: Apagar
         if: always()
         run: docker compose down -v

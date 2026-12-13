@@ -10,6 +10,6 @@ public class WebMvcConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new WebModelInterceptor())
-                .excludePathPatterns("/api/**", "/css/**", "/js/**", "/images/**");
+                .excludePathPatterns("/css/**", "/js/**", "/images/**");
     }
 }

@@ -27,8 +27,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.jayway.jsonpath.JsonPath;
 import com.superapp.api.catalog.api.ICatalog;
+import com.superapp.api.catalog.domain.ListingStatus;
+import com.superapp.api.catalog.repository.ListingRepository;
 import com.superapp.api.identity.repository.UserRepository;
 import com.superapp.api.orders.service.OrderService;
 import com.superapp.api.shared.security.SessionUser;
@@ -60,6 +61,9 @@ class OrderWalletViewsTests {
     @Autowired
     private OrderService orders;
 
+    @Autowired
+    private ListingRepository listings;
+
     private RequestPostProcessor customer;
     private RequestPostProcessor seller;
     private RequestPostProcessor driver;
@@ -75,9 +79,8 @@ class OrderWalletViewsTests {
         customer = session(buyerId, "cliente@superapp.test", "CUSTOMER");
         seller = session(sellerId, "vendedor@superapp.test", "SELLER");
         driver = session(driverId, "conductor@superapp.test", "DRIVER");
-        List<Integer> ids = JsonPath.read(mvc.perform(get("/api/listings")).andReturn().getResponse()
-                .getContentAsString(), "$[*].id");
-        listingId = ids.get(0);
+        listingId = listings.findAll().stream().filter(l -> l.getStatus() == ListingStatus.PUBLISHED)
+                .findFirst().orElseThrow().getId();
     }
 
     private static RequestPostProcessor session(Long id, String email, String role) {

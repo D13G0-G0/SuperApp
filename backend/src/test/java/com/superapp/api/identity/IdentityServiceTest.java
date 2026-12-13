@@ -3,25 +3,21 @@ package com.superapp.api.identity;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyCollection;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.time.Instant;
 import java.util.Optional;
 import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import com.superapp.api.identity.domain.Role;
 import com.superapp.api.identity.domain.User;
-import com.superapp.api.identity.dto.LoginRequest;
 import com.superapp.api.identity.dto.RegisterRequest;
 import com.superapp.api.identity.dto.ShippingAddressRequest;
 import com.superapp.api.identity.dto.UserResponse;
@@ -30,15 +26,14 @@ import com.superapp.api.identity.service.AuthService;
 import com.superapp.api.identity.service.UserService;
 import com.superapp.api.shared.exception.DuplicateResourceException;
 import com.superapp.api.shared.exception.ResourceNotFoundException;
-import com.superapp.api.shared.exception.UnauthorizedException;
-import com.superapp.api.shared.security.TokenService;
+import com.superapp.api.shared.security.DatabaseUserDetailsService;
+import com.superapp.api.shared.security.SessionUser;
 
 /** Registro, inicio de sesión y dirección (FR-01, FR-02) sin base de datos ni servidor. */
 class IdentityServiceTest {
 
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(4); // rápido en pruebas
     private UserRepository users;
-    private TokenService tokens;
     private AuthService auth;
     private UserService userService;
     private User carla;
@@ -46,12 +41,9 @@ class IdentityServiceTest {
     @BeforeEach
     void setUp() {
         users = mock(UserRepository.class);
-        tokens = mock(TokenService.class);
-        auth = new AuthService(users, encoder, tokens);
+        auth = new AuthService(users, encoder);
         userService = new UserService(users);
         when(users.save(any(User.class))).thenAnswer(i -> i.getArgument(0));
-        when(tokens.issue(any(), anyString(), anyCollection()))
-                .thenReturn(new TokenService.IssuedToken("jwt", Instant.now().plusSeconds(1800)));
 
         carla = new User();
         carla.setId(1L);
@@ -70,7 +62,7 @@ class IdentityServiceTest {
         var r = auth.register(new RegisterRequest(" Ana ", " Ana@Correo.COM ", "Secreta123",
                 Set.of(Role.CUSTOMER, Role.SELLER)));
 
-        assertThat(r.token()).isEqualTo("jwt");
+        assertThat(r.email()).isEqualTo("ana@correo.com");
         verify(users).save(org.mockito.ArgumentMatchers.argThat(u -> u.getEmail().equals("ana@correo.com")
                 && u.getFullName().equals("Ana")
                 && encoder.matches("Secreta123", u.getPasswordHash())
@@ -90,21 +82,20 @@ class IdentityServiceTest {
     }
 
     @Test
-    void loginWithTheRightPasswordGivesAToken() {
-        var r = auth.login(new LoginRequest(" CLIENTE@superapp.test ", "Demo1234"));
+    void loginLoadsTheUserWithItsRolesAndHash() {
+        when(users.findByEmailIgnoreCase("CLIENTE@superapp.test")).thenReturn(Optional.of(carla));
+        var login = new DatabaseUserDetailsService(users).loadUserByUsername(" CLIENTE@superapp.test ");
 
-        assertThat(r.token()).isEqualTo("jwt");
-        verify(tokens).issue(anyLong(), anyString(), anyCollection());
+        assertThat(login).isInstanceOf(SessionUser.class);
+        assertThat(((SessionUser) login).id()).isEqualTo(1L);
+        assertThat(login.getAuthorities()).extracting(Object::toString).containsExactly("ROLE_CUSTOMER");
+        assertThat(encoder.matches("Demo1234", login.getPassword())).isTrue();
     }
 
     @Test
-    void wrongPasswordAndUnknownEmailGiveTheSameError() {
-        assertThatThrownBy(() -> auth.login(new LoginRequest("cliente@superapp.test", "mala")))
-                .isInstanceOf(UnauthorizedException.class)
-                .hasMessage("Correo o contraseña incorrectos");
-        assertThatThrownBy(() -> auth.login(new LoginRequest("nadie@superapp.test", "Demo1234")))
-                .isInstanceOf(UnauthorizedException.class)
-                .hasMessage("Correo o contraseña incorrectos");
+    void unknownEmailCannotLogIn() {
+        assertThatThrownBy(() -> new DatabaseUserDetailsService(users).loadUserByUsername("nadie@superapp.test"))
+                .isInstanceOf(UsernameNotFoundException.class);
     }
 
     @Test
