@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title=~{::title}, content=~{::main})}">
+<head><title>Mis compras · SuperApp</title></head>
+<body>
+<main class="container narrow">
+  <h1>Mis compras</h1>
+  <div class="stack" th:if="${!#lists.isEmpty(orders)}">
+    <th:block th:each="order : ${orders}">
+      <th:block th:replace="~{orders/fragments :: orderCard(${order}, 'compras')}"></th:block>
+    </th:block>
+  </div>
+  <div th:if="${#lists.isEmpty(orders)}">
+    <p class="empty">Todavía no has comprado nada.</p>
+    <a class="btn primary block" th:href="@{/catalogo}">Ver el catálogo</a>
+  </div>
+</main>
+</body>
+</html>

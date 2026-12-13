@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title=~{::title}, content=~{::main})}">
+<head><title>Pagar · SuperApp</title></head>
+<body>
+<main class="container narrow">
+  <a class="back" th:href="@{/carrito}">← Volver al carrito</a>
+  <section class="card stack">
+    <h1>Confirmar pago</h1>
+    <p class="muted">Pagas con el saldo de tu billetera. El dinero queda retenido hasta que confirmes la entrega.</p>
+
+    <ul class="plain-list">
+      <li class="summary-row" th:each="item : ${cart.items}">
+        <span>
+          <span th:text="${item.title}">Producto</span>
+          <span class="badge sold" th:unless="${item.available}">No disponible</span>
+        </span>
+        <span th:text="${#numbers.formatDecimal(item.price,1,'POINT',0,'COMMA')}">10.000</span>
+      </li>
+    </ul>
+
+    <div class="summary-row"><span>Total</span>
+      <strong th:text="${#numbers.formatDecimal(cart.total,1,'POINT',0,'COMMA') + ' COP'}">0 COP</strong></div>
+    <div class="summary-row"><span>Saldo actual</span>
+      <span th:text="${#numbers.formatDecimal(cart.balance,1,'POINT',0,'COMMA') + ' COP'}">0 COP</span></div>
+    <div class="summary-row" th:if="${cart.enoughBalance}"><span>Saldo después de pagar</span>
+      <span th:text="${#numbers.formatDecimal(cart.balance.subtract(cart.total),1,'POINT',0,'COMMA') + ' COP'}">0 COP</span></div>
+
+    <form th:action="@{/pago}" method="post" th:if="${cart.enoughBalance and cart.total.signum() > 0}">
+      <button type="submit" class="btn primary block">Pagar con mi billetera</button>
+    </form>
+    <a class="btn secondary block" th:unless="${cart.enoughBalance}" th:href="@{/billetera/recargar}">Recargar billetera</a>
+  </section>
+</main>
+</body>
+</html>

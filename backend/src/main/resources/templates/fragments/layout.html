@@ -37,6 +37,10 @@
       <!--/* ====== Enlaces por rol. B y C: descomenten/agreguen sus rutas SOLO cuando existan. ====== */-->
       <!--/* CUSTOMER (B): Carrito, Billetera, Mis compras */-->
       <!--/* SELLER   (B): Mis ventas, Billetera */-->
+      <a class="nav-link" th:if="${isCustomer}" th:href="@{/carrito}">Carrito</a>
+      <a class="nav-link" th:if="${isCustomer}" th:href="@{/compras}">Mis compras</a>
+      <a class="nav-link" th:if="${isSeller}" th:href="@{/ventas}">Mis ventas</a>
+      <a class="nav-link" th:if="${isCustomer or isSeller}" th:href="@{/billetera}">Billetera</a>
       <!--/* DRIVER   (C): Entregas disponibles, Mis entregas */-->
       <!--/* ADMIN    (C): enlaces de administración */-->
       <a class="nav-link" th:if="${isCustomer}" th:href="@{/domicilios}">Domicilios</a>

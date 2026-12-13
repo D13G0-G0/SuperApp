@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title=~{::title}, content=~{::main})}">
+<head><title>Recargar billetera · SuperApp</title></head>
+<body>
+<main class="container narrow">
+  <a class="back" th:href="@{/billetera}">← Mi billetera</a>
+  <section class="card">
+    <h1>Recargar billetera</h1>
+    <p class="muted">Es una simulación: no se procesa dinero real.</p>
+    <form th:object="${topUpRequest}" th:action="@{/billetera/recargar}" method="post" class="stack">
+      <label>Método de pago
+        <select th:field="*{method}" required>
+          <option value="">Elige un método</option>
+          <option th:each="m : ${methods}" th:value="${m}" th:text="${methodLabels.get(m)}">Tarjeta</option>
+        </select>
+        <small class="field-error" th:if="${#fields.hasErrors('method')}" th:errors="*{method}"></small>
+      </label>
+      <label>Monto (COP)
+        <input type="number" inputmode="numeric" th:field="*{amount}" min="1000" max="5000000" step="1" required>
+        <small class="hint">Mínimo $1.000 y máximo $5.000.000 por recarga.</small>
+        <small class="field-error" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></small>
+      </label>
+      <button class="btn primary block" type="submit">Recargar</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>

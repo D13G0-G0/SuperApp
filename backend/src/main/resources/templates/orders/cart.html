@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title=~{::title}, content=~{::main})}">
+<head><title>Carrito · SuperApp</title></head>
+<body>
+<main class="container narrow">
+  <h1>Mi carrito</h1>
+
+  <div class="stack" th:if="${!#lists.isEmpty(cart.items)}">
+    <article class="card line" th:each="item : ${cart.items}">
+      <img class="line-image" th:src="${item.imageUrl}" th:alt="${item.title}" loading="lazy" onerror="this.style.visibility='hidden'">
+      <div class="line-body">
+        <h2><a th:href="@{/catalogo/{id}(id=${item.listingId})}" th:text="${item.title}">Producto</a></h2>
+        <p class="muted">Vende <span th:text="${item.sellerName}">Vendedor</span></p>
+        <p class="price" th:text="${#numbers.formatDecimal(item.price,1,'POINT',0,'COMMA') + ' COP'}">10.000 COP</p>
+        <p th:unless="${item.available}"><span class="badge sold">Ya no está disponible</span></p>
+      </div>
+      <form th:action="@{/carrito/quitar/{id}(id=${item.listingId})}" method="post">
+        <button type="submit" class="btn danger block">Quitar</button>
+      </form>
+    </article>
+
+    <section class="card stack">
+      <p class="muted" th:if="${not #lists.isEmpty(cart.items.?[!available])}">
+        Los productos que ya no están disponibles no se cobran: quítalos o los retiramos al pagar.
+      </p>
+      <div class="summary-row"><span>Total a pagar</span>
+        <strong th:text="${#numbers.formatDecimal(cart.total,1,'POINT',0,'COMMA') + ' COP'}">0 COP</strong></div>
+      <div class="summary-row"><span>Saldo de tu billetera</span>
+        <span th:text="${#numbers.formatDecimal(cart.balance,1,'POINT',0,'COMMA') + ' COP'}">0 COP</span></div>
+      <p class="alert" th:if="${!cart.enoughBalance}">
+        Tu saldo no alcanza para pagar el carrito. Recarga tu billetera para continuar.
+      </p>
+      <a class="btn secondary block" th:unless="${cart.enoughBalance}" th:href="@{/billetera/recargar}">Recargar billetera</a>
+      <a class="btn primary block" th:if="${cart.enoughBalance and cart.total.signum() > 0}" th:href="@{/pago}">Continuar al pago</a>
+    </section>
+  </div>
+
+  <div th:if="${#lists.isEmpty(cart.items)}">
+    <p class="empty">Tu carrito está vacío.</p>
+    <a class="btn primary block" th:href="@{/catalogo}">Ver el catálogo</a>
+  </div>
+</main>
+</body>
+</html>

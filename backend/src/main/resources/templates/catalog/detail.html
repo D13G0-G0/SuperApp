@@ -17,8 +17,10 @@
       <p th:text="${listing.description}"></p>
       <p><strong>Publicado por:</strong> <span th:text="${listing.sellerName}"></span></p>
 
-      <!--/* B: aquí va el botón "Agregar al carrito" para el rol CUSTOMER
-             (usar th:if="${isCustomer and listing.status.name() == 'PUBLISHED'}") */-->
+      <form th:if="${isCustomer and listing.status.name() == 'PUBLISHED'}"
+            th:action="@{/carrito/agregar/{id}(id=${listing.id})}" method="post">
+        <button type="submit" class="btn primary block">Agregar al carrito</button>
+      </form>
 
       <a class="btn primary block" th:href="@{/login}" th:unless="${authenticated}">Inicia sesión para comprar</a>
 

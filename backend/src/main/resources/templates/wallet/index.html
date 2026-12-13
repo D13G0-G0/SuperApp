@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title=~{::title}, content=~{::main})}">
+<head><title>Mi billetera · SuperApp</title></head>
+<body>
+<main class="container">
+  <h1>Mi billetera</h1>
+
+  <section class="card balance-card stack">
+    <p class="muted">Saldo disponible</p>
+    <p class="balance" th:text="${#numbers.formatDecimal(wallet.balance,1,'POINT',0,'COMMA') + ' COP'}">0 COP</p>
+    <div class="actions balance-actions">
+      <a class="btn primary" th:href="@{/billetera/recargar}">Recargar</a>
+      <a class="btn secondary" th:href="@{/billetera/resumen}">Resumen del mes</a>
+    </div>
+  </section>
+
+  <h2 class="section-title">Movimientos</h2>
+  <div class="card" th:if="${!#lists.isEmpty(wallet.movements)}">
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Fecha</th><th>Detalle</th><th>Monto</th><th>Saldo</th></tr></thead>
+        <tbody>
+          <tr th:each="m : ${wallet.movements}">
+            <td th:text="${#temporals.format(m.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</td>
+            <td>
+              <span th:switch="${m.type.name()}">
+                <span th:case="'TOP_UP'" class="badge ok">Recarga</span>
+                <span th:case="'PAYMENT'" class="badge sold">Compra</span>
+                <span th:case="'INCOME'" class="badge ok">Venta</span>
+                <span th:case="'REFUND'" class="badge ok">Reembolso</span>
+              </span>
+              <span th:text="${m.description}">Descripción</span>
+            </td>
+            <td th:classappend="${m.signedAmount.signum() >= 0} ? 'amount-in' : 'amount-out'"
+                th:text="${(m.signedAmount.signum() >= 0 ? '+' : '-') + #numbers.formatDecimal(m.amount,1,'POINT',0,'COMMA')}">+10.000</td>
+            <td th:text="${#numbers.formatDecimal(m.balanceAfter,1,'POINT',0,'COMMA')}">10.000</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="empty" th:if="${#lists.isEmpty(wallet.movements)}">Todavía no tienes movimientos.</p>
+</main>
+</body>
+</html>

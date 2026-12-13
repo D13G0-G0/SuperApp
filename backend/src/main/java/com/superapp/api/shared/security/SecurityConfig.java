@@ -53,7 +53,8 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.POST, "/api/listings").hasRole("SELLER")
             .requestMatchers(HttpMethod.PUT, "/api/listings/**").hasRole("SELLER")
             .requestMatchers(HttpMethod.DELETE, "/api/listings/**").hasRole("SELLER")
-            .requestMatchers("/api/payments/**", "/api/wallet/**", "/api/cart/**", "/api/orders/**").hasRole("CUSTOMER")
+            .requestMatchers("/api/wallet/**").hasAnyRole("CUSTOMER", "SELLER")
+            .requestMatchers("/api/payments/**", "/api/cart/**", "/api/orders/**").hasRole("CUSTOMER")
             .requestMatchers(HttpMethod.POST, "/api/deliveries").hasRole("CUSTOMER")
             .requestMatchers("/api/deliveries/mine").hasRole("CUSTOMER")
             .requestMatchers("/api/deliveries/available", "/api/deliveries/assigned").hasRole("DRIVER")
@@ -74,6 +75,9 @@ public class SecurityConfig {
             .requestMatchers("/", "/login", "/registro", "/error", "/favicon.ico", "/css/**", "/js/**", "/images/**").permitAll()
             .requestMatchers("/catalogo/mis-publicaciones", "/catalogo/publicar", "/catalogo/*/editar", "/catalogo/*/eliminar").hasRole("SELLER")
             .requestMatchers(HttpMethod.GET, "/catalogo", "/catalogo/{id:[0-9]+}").permitAll()
+            .requestMatchers("/carrito/**", "/pago/**", "/compras/**").hasRole("CUSTOMER")
+            .requestMatchers("/ventas/**").hasRole("SELLER")
+            .requestMatchers("/billetera/**").hasAnyRole("CUSTOMER", "SELLER")
             // B y C: agreguen aquí las reglas de sus rutas (ver docs/guia-vistas-web.md)
             // C: domicilios. Cliente pide, ve y cancela; conductor ve disponibles, acepta, recoge y entrega
             .requestMatchers("/domicilios/disponibles", "/domicilios/mis-entregas",
