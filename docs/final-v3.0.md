@@ -24,19 +24,20 @@ documento v2.0 del Increment 1 (`docs/increment-1-v2.0.md`).
 - **Panel financiero mensual (FR-09):** ingresos, gastos, resultado y saldo de cada mes, calculados con los movimientos de la billetera.
 - **Arranque con un solo comando:** `./mvnw spring-boot:run` con H2 embebida, sin Docker ni variables.
 - **Cobertura ≥ 80 %** exigida por `./mvnw verify`, con pruebas unitarias sin Spring ni base de datos.
-- **Datos de demostración** (V14 y V15): 6 cuentas más con pedidos, billeteras, domicilios e historial en todos los estados.
+- **Datos de demostración** (V14 a V16): 6 cuentas más con pedidos, billeteras, domicilios e historial en todos los estados.
 
 ### Equipo y roles
 
-En el Increment 2 el trabajo se repartió en cuatro roles (A a D). Marita Urteaga participó en el Entregable 1 y
-salió del equipo antes del cierre del Increment 2; su rol D (documentación, UML y README) lo asumió Jesús, que
-ya había hecho la lógica del Sprint 2.
+En el Increment 2 el trabajo se repartió en cuatro roles (A a D). El rol D (documentación, UML y README) lo
+asumió Jesús, que ya había hecho la lógica del Sprint 2; Marita participó en el Entregable 1 y en la exposición
+del video final.
 
 | Integrante | Rol en el Increment 2 | Aportes principales |
 |---|---|---|
 | Diego Andrés Rodríguez Cuaran | A: base Thymeleaf, seguridad y catálogo | Base inicial del proyecto, plantilla común de las vistas, seguridad por sesión, catálogo web, logo y documento E1 |
 | Santiago Andrés Durán González | B: carrito, pago, billetera y pedidos | Vistas de carrito, pago, compras, ventas, billetera y resumen mensual; documentación del Increment 1 |
 | Juan Sebastián Basabe Hernández | C: domicilios, historial y pruebas | Vistas de domicilios e historial, pruebas de las vistas, arreglo de los datos demo; en el Increment 1: módulos, PostgreSQL + Flyway + Docker, seguridad, catálogo y CI |
+| Marita Paola Urteaga Cueva | Exposición en el video | Documento E1 (requisitos y arquitectura) e interfaz para celular del Increment 1; su parte del video final |
 | Jesús David Cáceres Fonseca | Lógica del Sprint 2 y D: documentación, UML y README | Billetera, carrito y pago atómico, historial, prueba de 200 pagos, costo por ruta, panel financiero, datos demo, cobertura, perfil web, documentos v2.0 y v3.0, guion y presentación del video |
 
 **Versión final:** etiqueta `v1.0.0` sobre `main`, creada cuando todos los PR quedaron fusionados.
@@ -123,7 +124,7 @@ flowchart TB
     end
     subgraph PER["«capa» Persistencia"]
         REPO["«componente» Repositorios Spring Data JPA"]
-        FLY["«componente» Flyway<br/>migraciones V1–V4 y V10–V15"]
+        FLY["«componente» Flyway<br/>migraciones V1–V4 y V10–V16"]
     end
     DB[("«base de datos» H2 embebida o PostgreSQL 16")]
     NAV -->|HTTP: GET páginas, POST formularios| SEC
@@ -361,6 +362,7 @@ El esquema lo crea Flyway y Hibernate solo valida (`ddl-auto=validate`).
 | V13 | `delivery_orders.distance_km` (costo por ruta) |
 | V14 | Datos de demostración |
 | V15 | Corrige el signo de los montos del historial demo (las compras restan, las ventas sin cobrar no suman) |
+| V16 | Deja la ganancia del conductor del historial demo con separador de miles, como el resto de la app |
 
 Los números se repartieron por rol (A: V1–V9, B: V10–V19) para que nunca chocaran dos migraciones.
 
@@ -450,7 +452,7 @@ Todos los requisitos quedan cerrados: implementados y probados, o declarados fue
 | FR-05 | Carrito y pago | `CartService`, `CheckoutService`, `ICatalog`, `IWallet` | `cart_items`, `orders`, `order_items` (V11) | `/carrito`, `/pago` | `OrderWalletViewsTests`, `ConcurrentCheckoutTests` | Cerrado |
 | FR-06 | Estados de pedidos y domicilios | `OrderStateMachine`, `OrderService`, `DeliveryService` | `orders`, `delivery_orders` | `/compras`, `/ventas`, `/domicilios/mis-entregas` | `OrderStateMachineTest`, `OrderWalletViewsTests`, `DeliveryServiceTest`, `DeliveryPageTests` | Cerrado |
 | FR-07 | Billetera inmutable | `WalletAccount`, `WalletMovement`, `WalletService` | `wallet_accounts`, `wallet_movements` (V10) | `/billetera`, `/billetera/recargar` | `WalletAccountTest`, `OrderWalletViewsTests` | Cerrado |
-| FR-08 | Historial unificado | `IHistory`, `HistoryService`, `HistoryEvent` | `history_events` (V12, V15) | `/historial` | `HistoryPageTests`, `HistoryEventTest` | Cerrado |
+| FR-08 | Historial unificado | `IHistory`, `HistoryService`, `HistoryEvent` | `history_events` (V12, V15, V16) | `/historial` | `HistoryPageTests`, `HistoryEventTest` | Cerrado |
 | FR-09 | Panel financiero mensual | `MonthlyStatement`, `WalletService.monthly` | `wallet_movements` | `/billetera/resumen` | `MonthlyStatementTest`, `OrderWalletViewsTests` | Cerrado |
 | FR-10 | Domicilios con costo por ruta | `DeliveryService`, `RouteFee`, `DeliveryOrder` | `delivery_orders` (V1, V13) | `/domicilios/nuevo`, `/domicilios/disponibles`, `/domicilios/mis-entregas` | `RouteFeeTest`, `DeliveryServiceTest`, `DeliveryPageTests` | Cerrado (sin viajes de pasajeros) |
 | FR-11 | Panel de administración | — | — | — | — | Cerrado: fuera de alcance |

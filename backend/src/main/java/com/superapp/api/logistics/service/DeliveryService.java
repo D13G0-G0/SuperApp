@@ -1,6 +1,7 @@
 package com.superapp.api.logistics.service;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -195,8 +196,9 @@ public class DeliveryService {
             }
             case DELIVERED -> {
                 history.record(customer, HistoryType.DELIVERY, "Recibiste tu domicilio " + id, what, null, ref);
-                history.record(driver, HistoryType.DELIVERY, "Entregaste la entrega " + id,
-                        what + " · ganancia $" + order.getDeliveryFee().toBigInteger(), null, ref);
+                history.record(driver, HistoryType.DELIVERY, "Entregaste el domicilio " + id,
+                        what + " · ganancia $" + String.format(Locale.forLanguageTag("es-CO"), "%,.0f",
+                                order.getDeliveryFee()), null, ref);
             }
             case CANCELLED -> history.record(customer, HistoryType.DELIVERY, "Cancelaste el domicilio " + id,
                     what, null, ref);
