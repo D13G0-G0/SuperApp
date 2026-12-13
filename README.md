@@ -148,7 +148,7 @@ no escribió.
 |---|---|---|---|
 | Claude Code (Anthropic) | Jesús Cáceres | `wallet`, `orders`, `history`, costo por ruta en `logistics`, perfil web, pruebas, README, documentos v2.0/v3.0 y diagramas UML | Generar y revisar código y pruebas a partir de los requisitos del documento, encontrar casos borde (200 pagos simultáneos, bordes de mes, direcciones de Bogotá) y redactar la documentación. Todo se revisó, se probó y se puede explicar en la defensa. |
 | Claude (Anthropic) y Claude Code | Juan Basabe | Plan del Increment 1, `identity`, Flyway y Docker; vistas de domicilios e historial y sus pruebas | Revisar el código inicial, repartir el trabajo, apoyar la implementación de seguridad y persistencia, y generar y revisar las vistas de la parte C. |
-| _Por completar_ | Diego Rodríguez, Marita Urteaga, Santiago Durán | _Interfaz para celular, documento_ | _Cada integrante agrega aquí qué usó y para qué._ |
+| _Por completar_ | Diego Rodríguez, Santiago Durán | _Base Thymeleaf, catálogo, carrito, pago y billetera_ | _Cada integrante agrega aquí qué usó y para qué._ |
 
 ## Equipo
 
@@ -156,6 +156,5 @@ no escribió.
 - Santiago Andrés Durán González
 - Jesús David Cáceres Fonseca
 - Juan Sebastián Basabe Hernández
-- Marita Paola Urteaga Cueva
 
 Docente: Magda Lucía Mejía Torres · Ingeniería de Software I · UNAL
