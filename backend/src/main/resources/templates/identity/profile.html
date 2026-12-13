@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title=~{::title}, content=~{::main})}">
+<head><title>Mi perfil · SuperApp</title></head>
+<body>
+<main class="container narrow stack">
+  <section class="card">
+    <h1 th:text="${me.fullName}">Nombre</h1>
+    <p class="muted" th:text="${me.email}">correo@ejemplo.com</p>
+    <p>
+      <span class="badge" th:each="role : ${me.roles}" th:switch="${role.name()}">
+        <th:block th:case="'CUSTOMER'">Cliente</th:block>
+        <th:block th:case="'SELLER'">Vendedor</th:block>
+        <th:block th:case="'DRIVER'">Conductor</th:block>
+        <th:block th:case="*">Administrador</th:block>
+      </span>
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>Dirección de envío</h2>
+    <p class="muted" th:if="${me.addressLine == null or #strings.isEmpty(me.addressLine)}">
+      Todavía no tienes dirección. La necesitas para pedir domicilios.
+    </p>
+    <form th:object="${address}" th:action="@{/perfil}" method="post" class="stack">
+      <label>Dirección
+        <input type="text" th:field="*{addressLine}" maxlength="200" autocomplete="street-address" required>
+        <small class="hint">Con una dirección de Bogotá tipo «Calle 72 # 10-34» calculamos la ruta del domicilio.</small>
+        <small class="field-error" th:if="${#fields.hasErrors('addressLine')}" th:errors="*{addressLine}"></small>
+      </label>
+      <label>Ciudad
+        <input type="text" th:field="*{city}" maxlength="100" autocomplete="address-level2" required>
+        <small class="field-error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></small>
+      </label>
+      <label>Departamento
+        <input type="text" th:field="*{state}" maxlength="100" autocomplete="address-level1">
+        <small class="field-error" th:if="${#fields.hasErrors('state')}" th:errors="*{state}"></small>
+      </label>
+      <label>Código postal
+        <input type="text" th:field="*{postalCode}" maxlength="20" inputmode="numeric" autocomplete="postal-code">
+        <small class="field-error" th:if="${#fields.hasErrors('postalCode')}" th:errors="*{postalCode}"></small>
+      </label>
+      <label>País
+        <input type="text" th:field="*{country}" maxlength="100" autocomplete="country-name">
+        <small class="field-error" th:if="${#fields.hasErrors('country')}" th:errors="*{country}"></small>
+      </label>
+      <button class="btn primary block" type="submit">Guardar dirección</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>

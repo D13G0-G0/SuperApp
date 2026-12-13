@@ -10,7 +10,7 @@
 
     <!-- Caso borde: cliente sin dirección. No se deja pedir hasta que la guarde. -->
     <div class="alert" th:if="${deliveryAddress == null}" role="alert">
-      Para pedir un domicilio primero guarda tu dirección de entrega en tu perfil.
+      Para pedir un domicilio primero guarda tu dirección de entrega en tu <a th:href="@{/perfil}">perfil</a>.
     </div>
     <p class="muted" th:if="${deliveryAddress != null}">
       Te lo llevamos a: <strong th:text="${deliveryAddress}"></strong>

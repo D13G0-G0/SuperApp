@@ -54,6 +54,7 @@
       </th:block>
 
       <a class="nav-link" th:if="${authenticated}" th:href="@{/historial}">Historial</a>
+      <a class="nav-link" th:if="${authenticated}" th:href="@{/perfil}">Perfil</a>
 
       <th:block th:unless="${authenticated}">
         <a class="nav-link" th:href="@{/login}">Ingresar</a>
