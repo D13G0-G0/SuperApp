@@ -3,9 +3,9 @@
 Ecosistema digital en una sola plataforma: una cuenta para **comprar, vender, pedir entregas y pagar**, con un historial compartido entre módulos.
 Proyecto de **Ingeniería de Software I** (Universidad Nacional de Colombia), Increment 2 (versión final v1.0.0).
 
-- **Backend:** Spring Boot 4.1 · Java 21 · Spring Security (BCrypt + JWT) · JPA/Hibernate · H2 embebida (o PostgreSQL 16 con Docker) · Flyway
-- **Frontend:** aplicación web para celular (`index.html`), servida por el mismo backend
-- **Arquitectura:** monolito modular por capas `Controller → Service → Repository`, con DTOs
+- **Backend:** Spring Boot 4.1 · Java 21 · Spring Security (BCrypt, sesión y CSRF) · JPA/Hibernate · H2 embebida (o PostgreSQL 16 con Docker) · Flyway
+- **Vistas:** Thymeleaf generado en el servidor, pensado para celular desde 360 px
+- **Arquitectura:** monolito modular por capas `Controller → Service → Repository`; los módulos solo se hablan por interfaces (`IWallet`, `ICatalog`, `IHistory`)
 
 ## Cómo correrlo (un solo comando)
 
@@ -21,7 +21,6 @@ Abre **http://localhost:8080**. La primera vez tarda unos minutos porque descarg
 
 > Usa una base **H2 embebida** (archivo en `backend/data/`, modo PostgreSQL). Flyway crea las tablas y carga
 > los datos de prueba solo. Para empezar de cero, borra `backend/data/`.
-> Si no defines `JWT_SECRET`, la app genera uno aleatorio al arrancar (las sesiones se cierran al reiniciar).
 
 ### Con Docker y PostgreSQL 16 (opcional)
 
@@ -38,7 +37,6 @@ Todas tienen la contraseña **`Demo1234`**.
 
 | Rol | Correo | Qué puede hacer |
 |---|---|---|
-| Administrador | `admin@superapp.test` | Rutas `/api/admin/**` y ver cualquier usuario |
 | Cliente | `cliente@superapp.test` | Buscar, pedir y pagar |
 | Cliente + Vendedor | `vendedor@superapp.test` | Lo del cliente, y además publicar, editar y eliminar (tiene 6 publicaciones) |
 | Conductor | `conductor@superapp.test` | Ver pedidos disponibles, aceptarlos y entregarlos |
@@ -69,7 +67,7 @@ cd backend
 - **Pruebas unitarias de la lógica de negocio** (JUnit 5 + Mockito, sin Spring ni base de datos): `RouteFeeTest`,
   `DeliveryServiceTest`, `MonthlyStatementTest`, `WalletAccountTest`, `OrderStateMachineTest`, `ListingServiceTest`,
   `IdentityServiceTest`, `HistoryEventTest`, `PaymentServiceTest`.
-- **Pruebas de API** (MockMvc con la base de pruebas): permisos 401/403 y flujos de punta a punta.
+- **Pruebas de las vistas** (MockMvc con la base de pruebas, usuario de sesión y token CSRF): permisos por rol, formularios con errores y flujos de punta a punta.
 
 - **Prueba de 200 pagos simultáneos** (`ConcurrentCheckoutTests`): necesita **Docker** abierto, porque levanta un PostgreSQL 16 real con Testcontainers. Si no hay Docker, esa prueba se salta y las demás corren igual.
 - **Cobertura (JaCoCo):** `verify` falla si un paquete de lógica de negocio (`domain` o `service`) baja del **80 %** de líneas o de ramas, o el proyecto del 80 % de líneas. El informe queda en `backend/target/site/jacoco/index.html`.
@@ -80,38 +78,34 @@ Cada pull request corre estas mismas pruebas en GitHub Actions (`.github/workflo
 
 | Módulo | Qué hace | Estado |
 |---|---|---|
-| `identity` | Registro, inicio de sesión (BCrypt + JWT de 30 min), roles, perfil y dirección | ✅ Increment 1 |
+| `identity` | Registro, inicio de sesión (BCrypt y sesión), roles, perfil y dirección de envío | ✅ Increment 1 + Increment 2 |
 | `catalog` | Publicar, buscar, editar, eliminar (lógico si tiene pedidos), "mis publicaciones" | ✅ Increment 1 |
 | `logistics` | Pedidos de entrega con conductor (pendiente → aceptado → recogido → entregado). **Costo según la ruta**: $3.000 + $800 por km sobre la cuadrícula de calles y carreras de Bogotá, mínimo $5.000 | ✅ Sprint 1 + Sprint 2 |
 | `wallet` | Billetera con saldo, recarga simulada (patrones Strategy + Factory), movimientos inmutables y **panel financiero mensual** (ingresos, gastos y saldo) | ✅ Sprint 1 + Sprint 2 |
 | `orders` | Carrito, pago atómico (un pedido por vendedor) y estados del pedido; el dinero queda retenido hasta la entrega | ✅ Increment 1 |
 | `history` | Historial unificado de cada usuario, filtrable por tipo y fecha | ✅ Increment 1 |
-| `shared` | Seguridad (`SecurityConfig`, `CurrentUser`), errores en JSON, salud | ✅ |
+| `shared` | Seguridad (`SecurityConfig`, `CurrentUser`), plantilla común de las vistas y páginas de error | ✅ |
 
 ### Seguridad
-- Las contraseñas se guardan solo como hash **BCrypt (costo 10)**.
-- `POST /api/auth/login` devuelve un **JWT que vence en 30 minutos**. Se envía en `Authorization: Bearer <token>`.
-- Sin token, la API responde **401**; con un rol que no corresponde, **403**. Ambos en JSON: `{"error": "..."}`.
-- Todas las reglas por rol están en `backend/src/main/java/com/superapp/api/shared/security/SecurityConfig.java`.
-- El secreto del JWT llega por la variable de entorno `JWT_SECRET`; sin ella se genera uno aleatorio al arrancar. Nunca se suben claves reales.
+- Las contraseñas se guardan solo como hash **BCrypt (costo 10)**. Nadie puede registrarse como administrador.
+- Inicio de sesión por formulario y **sesión HTTP**; al entrar, la sesión cambia de identificador.
+- Todos los formularios llevan **token CSRF**; un POST sin token recibe 403.
+- Las reglas por rol están en `backend/src/main/java/com/superapp/api/shared/security/SecurityConfig.java`.
 
-### API principal
+### Pantallas
 
-| Método y ruta | Quién |
+| Ruta | Quién |
 |---|---|
-| `POST /api/auth/register`, `POST /api/auth/login` | público |
-| `GET /api/listings?keyword=&category=`, `GET /api/listings/{id}` | público |
-| `POST /api/listings`, `PUT /api/listings/{id}`, `DELETE /api/listings/{id}`, `GET /api/listings/mine` | vendedor (solo sus publicaciones) |
-| `GET /api/users/me`, `PATCH /api/users/me/shipping-address` | con sesión |
-| `POST /api/deliveries`, `GET /api/deliveries/mine` | cliente (la tarifa sale de la ruta) |
-| `PATCH /api/deliveries/{id}/status` | conductor asignado (aceptar, recoger, entregar) o cliente (cancelar) |
-| `GET /api/deliveries/available`, `GET /api/deliveries/assigned` | conductor |
-| `GET /api/wallet`, `POST /api/wallet/top-up`, `GET /api/wallet/monthly?month=AAAA-MM` | cliente |
-| `GET /api/cart`, `POST /api/cart/items`, `DELETE /api/cart/items/{listingId}` | cliente |
-| `POST /api/orders/checkout`, `GET /api/orders`, `PATCH /api/orders/{id}/status` | cliente (comprador) |
-| `GET /api/sales`, `PATCH /api/sales/{id}/status` | vendedor (solo sus ventas) |
-| `GET /api/history?type=&from=&to=` | con sesión (solo su historial) |
-| `GET /api/health` | público |
+| `/catalogo`, `/catalogo/{id}` | público (búsqueda por texto, categoría y precio) |
+| `/login`, `/registro` | público |
+| `/catalogo/publicar`, `/catalogo/mis-publicaciones`, `/catalogo/{id}/editar` | vendedor (solo sus publicaciones) |
+| `/carrito`, `/pago`, `/compras` | cliente |
+| `/ventas` | vendedor (solo sus ventas) |
+| `/billetera`, `/billetera/recargar`, `/billetera/resumen` | cliente o vendedor |
+| `/domicilios`, `/domicilios/nuevo` | cliente (la tarifa sale de la ruta) |
+| `/domicilios/disponibles`, `/domicilios/mis-entregas` | conductor |
+| `/historial` | cualquier usuario con sesión (solo su historial) |
+| `/perfil` | cualquier usuario con sesión (datos y dirección de envío) |
 
 ## Estructura de carpetas
 
@@ -125,18 +119,19 @@ SuperApp/
     ├── pom.xml
     └── src/
         ├── main/java/com/superapp/api/
-        │   ├── identity/         # controller · service · repository · domain · dto
+        │   ├── identity/         # controller (vistas) · service · repository · domain · dto
         │   ├── catalog/
         │   ├── logistics/
         │   ├── wallet/
         │   ├── orders/
         │   ├── history/
-        │   └── shared/           # security · exception · controller
+        │   └── shared/           # security · web (plantilla común y errores) · exception
         ├── main/resources/
         │   ├── application.properties
-        │   ├── db/migration/     # V1__…, V13__… (Flyway). A: V1–V9 · B: V10–V19
-        │   └── static/index.html # frontend para celular
-        └── test/                 # pruebas unitarias, de API (MockMvc) y de concurrencia (Testcontainers)
+        │   ├── db/migration/     # V1__…, V15__… (Flyway). A: V1–V9 · B: V10–V19
+        │   ├── templates/        # vistas Thymeleaf, una carpeta por módulo
+        │   └── static/           # css/app.css e imágenes
+        └── test/                 # pruebas unitarias, de las vistas (MockMvc) y de concurrencia (Testcontainers)
 ```
 
 ## Cómo trabajamos con git
@@ -151,8 +146,8 @@ no escribió.
 
 | Herramienta | Quién | Módulos o capas | Para qué |
 |---|---|---|---|
-| Claude Code (Anthropic) | Jesús Cáceres | `wallet`, `orders`, `history`, costo por ruta en `logistics`, pruebas, README y documentos v2.0/v3.0 | Generar y revisar código y pruebas a partir de los requisitos del documento, encontrar casos borde (200 pagos simultáneos, bordes de mes, direcciones de Bogotá) y redactar la documentación. Todo se revisó, se probó y se puede explicar en la defensa. |
-| Claude (Anthropic) | Juan Basabe | Plan del Increment 1, `identity` (BCrypt + JWT), Flyway y Docker | Revisar el código inicial, repartir el trabajo y apoyar la implementación de seguridad y persistencia. |
+| Claude Code (Anthropic) | Jesús Cáceres | `wallet`, `orders`, `history`, costo por ruta en `logistics`, perfil web, pruebas, README, documentos v2.0/v3.0 y diagramas UML | Generar y revisar código y pruebas a partir de los requisitos del documento, encontrar casos borde (200 pagos simultáneos, bordes de mes, direcciones de Bogotá) y redactar la documentación. Todo se revisó, se probó y se puede explicar en la defensa. |
+| Claude (Anthropic) y Claude Code | Juan Basabe | Plan del Increment 1, `identity`, Flyway y Docker; vistas de domicilios e historial y sus pruebas | Revisar el código inicial, repartir el trabajo, apoyar la implementación de seguridad y persistencia, y generar y revisar las vistas de la parte C. |
 | _Por completar_ | Diego Rodríguez, Marita Urteaga, Santiago Durán | _Interfaz para celular, documento_ | _Cada integrante agrega aquí qué usó y para qué._ |
 
 ## Equipo
