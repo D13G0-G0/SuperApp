@@ -136,6 +136,11 @@ flowchart TB
     SVC -.-> REPO
     REPO -->|JDBC| DB
     FLY -->|JDBC| DB
+    %% enlaces invisibles: apilan las capas en una columna para que se lea en A4
+    IFZ ~~~ ENT
+    ENT ~~~ PAY
+    PAY ~~~ REPO
+    REPO ~~~ FLY
 ```
 
 | Módulo | Qué contiene | Expone a otros módulos |
