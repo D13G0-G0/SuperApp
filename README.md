@@ -158,5 +158,6 @@ no escribió.
 - Santiago Andrés Durán González
 - Jesús David Cáceres Fonseca
 - Juan Sebastián Basabe Hernández
+- Marita Paola Urteaga Cueva
 
 Docente: Magda Lucía Mejía Torres · Ingeniería de Software I · UNAL

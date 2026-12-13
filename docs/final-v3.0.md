@@ -28,15 +28,16 @@ documento v2.0 del Increment 1 (`docs/increment-1-v2.0.md`).
 
 ### Equipo y roles
 
-En el Increment 2 el trabajo se repartió en cuatro roles (A a D). Marita Urteaga participó en el Entregable 1 y
-salió del equipo antes del cierre del Increment 2; su rol D (documentación, UML y README) lo asumió Jesús, que
-ya había hecho la lógica del Sprint 2.
+En el Increment 2 el trabajo se repartió en cuatro roles (A a D). El rol D (documentación, UML y README) lo
+asumió Jesús, que ya había hecho la lógica del Sprint 2; Marita participó en el Entregable 1 y en la exposición
+del video final.
 
 | Integrante | Rol en el Increment 2 | Aportes principales |
 |---|---|---|
 | Diego Andrés Rodríguez Cuaran | A: base Thymeleaf, seguridad y catálogo | Base inicial del proyecto, plantilla común de las vistas, seguridad por sesión, catálogo web, logo y documento E1 |
 | Santiago Andrés Durán González | B: carrito, pago, billetera y pedidos | Vistas de carrito, pago, compras, ventas, billetera y resumen mensual; documentación del Increment 1 |
 | Juan Sebastián Basabe Hernández | C: domicilios, historial y pruebas | Vistas de domicilios e historial, pruebas de las vistas, arreglo de los datos demo; en el Increment 1: módulos, PostgreSQL + Flyway + Docker, seguridad, catálogo y CI |
+| Marita Paola Urteaga Cueva | Exposición en el video | Documento E1 (requisitos y arquitectura) e interfaz para celular del Increment 1; su parte del video final |
 | Jesús David Cáceres Fonseca | Lógica del Sprint 2 y D: documentación, UML y README | Billetera, carrito y pago atómico, historial, prueba de 200 pagos, costo por ruta, panel financiero, datos demo, cobertura, perfil web, documentos v2.0 y v3.0, guion y presentación del video |
 
 **Versión final:** etiqueta `v1.0.0` sobre `main`, creada cuando todos los PR quedaron fusionados.
